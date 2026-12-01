@@ -1,0 +1,94 @@
+# 全アプリ共通：署名済みの正式APKを1件ビルドして公開する再利用ワークフロー。
+# 各アプリの .github/workflows/build.yml から、このファイルをコミットSHAで固定して呼ぶ。
+# 使い方は docs/BUILD.md。
+name: Androidアプリの正式APK（共通）
+on:
+  workflow_call:
+    inputs:
+      tools-ref:
+        description: このワークフローを呼んだときと同じ android-tools のコミットSHA
+        type: string
+        required: true
+      app-name:
+        description: APK名・Release名に使うアプリ名（英数字）
+        type: string
+        required: true
+      application-id:
+        description: 変更しないアプリID
+        type: string
+        required: true
+      key-alias:
+        description: 署名鍵のエイリアス（Secretで渡すアプリは空）
+        type: string
+        default: ''
+      expected-certificate:
+        description: 署名証明書のSHA-256
+        type: string
+        default: ''
+      expected-certificate-file:
+        description: 証明書SHA-256を書いたファイル（1-Secret方式）
+        type: string
+        default: ''
+      keystore-file:
+        description: 暗号化した鍵ファイル（1-Secret方式）
+        type: string
+        default: ''
+      signing-mode:
+        description: properties または env
+        type: string
+        default: properties
+      timeout-minutes:
+        type: number
+        default: 45
+      initialize-new-key:
+        description: 1-Secret方式の鍵を初回だけ作る（新規アプリのみ）
+        type: boolean
+        default: false
+    secrets:
+      KEYSTORE_BASE64:
+        required: false
+      KEYSTORE_PASSWORD:
+        required: true
+      KEY_PASSWORD:
+        required: false
+      KEY_ALIAS:
+        required: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: takahiro-o8/android-tools
+          ref: ${{ inputs.tools-ref }}
+          path: .android-tools
+      - uses: actions/setup-java@v4
+        if: ${{ inputs.initialize-new-key }}
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: 署名鍵を初回だけ作成（明示実行時のみ）
+        if: ${{ inputs.initialize-new-key }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_SIGNING_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BOOTSTRAP_APPROVED: 'true'
+          SIGNING_ALIAS: ${{ inputs.key-alias }}
+          SIGNING_APP_LABEL: ${{ inputs.app-name }}
+          SIGNING_FILE_PATH: ${{ inputs.keystore-file }}
+          SIGNING_CERT_PATH: ${{ inputs.expected-certificate-file }}
+        run: bash .android-tools/scripts/bootstrap-signing.sh
+      - uses: ./.android-tools/actions/build
+        with:
+          app-name: ${{ inputs.app-name }}
+          expected-application-id: ${{ inputs.application-id }}
+          key-alias: ${{ inputs.key-alias != '' && inputs.key-alias || secrets.KEY_ALIAS }}
+          signing-mode: ${{ inputs.signing-mode }}
+          keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
+          keystore-file: ${{ inputs.keystore-file }}
+          keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
+          key-password: ${{ secrets.KEY_PASSWORD }}
+          expected-certificate: ${{ inputs.expected-certificate }}
+          expected-certificate-file: ${{ inputs.expected-certificate-file }}

@@ -19,3 +19,11 @@
 ## 2026-12-01 GitHubの利用方針
 
 オーナーがGitHub利用を極力抑える一時方針を撤回。通常ビルド・固定署名・公開にActionsを利用できる。明示的GOとE2E廃止の規則を維持する。
+
+## 2026-12-02 共通基盤の統合と保守的な記載の整理
+
+オーナーが「共通基盤を統合し、廃止できる保守的な記載を減らす。全部推奨で」と指示。
+- 文書を`AGENTS.md`・`docs/BUILD.md`・`docs/DESIGN.md`に統合し、APP_BUILD_POLICY・RELEASE_SAFETY・VERSIONING・SIGNING_BROWSER・MATERIAL_DESIGN・WIDGET_STYLE・PRINCIPLES・DEVELOPMENT_APPROVALを削除（内容は統合先へ。経緯はGit履歴）。
+- 完了済みの移行メモ（Kotlin化の予告、`[skip ci]`での反映、11/16時点の実装状況・版数表）、撤回済みのGitHub利用抑制、鍵の旧経緯を削除。共通Actionが自動で守っている検査は「仕組みに任せ、回避しない」に集約。
+- GOルールは維持し、次の点を整理：着手の意思があいまいなら確認する／GO前でも仕様書・TODO・判断記録・作業ログは更新してよい／実装前に未確定の仕様を質問する（launcherの記載を共通化）。
+- 各アプリのワークフローを再利用ワークフロー`.github/workflows/android-app.yml`の呼び出しに統一（参照SHAも1つに）。この変更で各アプリの正式APKが1回ずつ発行されることをオーナーが了承。1-Secret方式の鍵作成はRun workflowからの明示実行だけにし、Push時のマーカーファイル経由は廃止。

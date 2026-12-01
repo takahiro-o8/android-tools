@@ -1,7 +1,5 @@
-# New PRIVATE Android app: copy this file to .github/workflows/build.yml.
-# AI replaces APP_NAME, APP_ALIAS, APP_APPLICATION_ID, APP_SIGNING_PASSWORD.
-# AI generates the exact Secret value and delivers an owner-copyable TXT file (not Git).
-# Run workflow with initialize_new_key checked ONCE; future main pushes publish signed APKs.
+# 新規アプリ用：.github/workflows/build.yml にコピーし、APP_NAME・APP_ALIAS・APP_APPLICATION_ID・APP_SECRET を置き換える。
+# 初回だけ Actions → Build APK → Run workflow で initialize_new_key をオンにして鍵を作る（docs/BUILD.md）。
 name: Build APK
 on:
   push:
@@ -21,9 +19,8 @@ on:
   workflow_dispatch:
     inputs:
       initialize_new_key:
-        description: 'ONE TIME ONLY: create app signing key for first install'
+        description: '初回のみ：署名鍵を作成する'
         type: boolean
-        required: false
         default: false
 permissions:
   contents: write
@@ -32,36 +29,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/android-tools
-          ref: 3e392de87ea2d6a373af5e743e01c86f98215864
-          path: .android-tools
-      - uses: actions/setup-java@v4
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_new_key }}
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Initialize fixed signing key once
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_new_key }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APP_SIGNING_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
-          BOOTSTRAP_APPROVED: 'true'
-          SIGNING_ALIAS: APP_ALIAS
-          SIGNING_APP_LABEL: APP_ALIAS
-          SIGNING_FILE_PATH: signing/app-release.p12
-          SIGNING_CERT_PATH: signing/app-release-cert.sha256
-        run: bash .android-tools/scripts/bootstrap-signing.sh
-      - uses: ./.android-tools/actions/build
-        with:
-          app-name: APP_NAME
-          expected-application-id: APP_APPLICATION_ID
-          key-alias: APP_ALIAS
-          keystore-file: signing/app-release.p12
-          keystore-password: ${{ secrets.APP_SIGNING_PASSWORD }}
-          expected-certificate-file: signing/app-release-cert.sha256
+    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@TOOLS_SHA
+    with:
+      tools-ref: TOOLS_SHA
+      app-name: APP_NAME
+      application-id: APP_APPLICATION_ID
+      key-alias: APP_ALIAS
+      keystore-file: signing/app-release.p12
+      expected-certificate-file: signing/app-release-cert.sha256
+      timeout-minutes: 60
+      initialize-new-key: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_new_key == true }}
+    secrets:
+      KEYSTORE_PASSWORD: ${{ secrets.APP_SECRET }}
