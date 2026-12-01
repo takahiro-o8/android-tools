@@ -1,7 +1,7 @@
 # ビルド・署名・配布（全アプリ共通）
 
 ## 流れ
-Push（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testReleaseUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
+Push（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testDebugUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
 - **main**：正式Releaseに公開し、最新3件より古いReleaseを削除する。本文には前回の正式版からのコミットの1行目が「変更内容」として載る。
 - **main以外のブランチ**：公開しない。検証済みのAPKがその実行の成果物（Artifacts、14日保存）に残る。書き直しなど作業途中のものはブランチで進める。
 

@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "app.simple.core.widget"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig { minSdk = 34 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -20,7 +20,7 @@ kotlin {
 }
 
 dependencies {
-    api("androidx.glance:glance-appwidget:1.1.1")
+    api("androidx.glance:glance-appwidget:1.2.0")
 }
 
 apply(from = rootProject.file("publish.gradle.kts"))

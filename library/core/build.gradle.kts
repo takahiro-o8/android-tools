@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "app.simple.core"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         minSdk = 34
         consumerProguardFiles("consumer-rules.pro")
@@ -23,7 +23,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     api(composeBom)
     api("androidx.compose.material3:material3")
     api("androidx.compose.ui:ui")

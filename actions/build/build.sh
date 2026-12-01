@@ -94,7 +94,7 @@ echo "Assembling $APP_NAME $CI_VERSION_NAME ($CI_VERSION_CODE)"
 tasks=(":$MODULE:assembleRelease")
 if [ "${QUALITY_CHECKS:-true}" = "true" ]; then
   # 公開の前に単体テストとlintを通す（失敗したら公開しない）。
-  tasks=(":$MODULE:testReleaseUnitTest" ":$MODULE:lintRelease" "${tasks[@]}")
+  tasks=(":$MODULE:testDebugUnitTest" ":$MODULE:lintRelease" "${tasks[@]}")
 fi
 if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
 apk=$(find "$MODULE/build/outputs/apk/release" -name '*.apk' -type f | head -1)
