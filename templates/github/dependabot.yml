@@ -1,0 +1,17 @@
+# ライブラリ（共通部品を含む）を毎月まとめて最新の安定版にする。検査に通れば自動で取り込まれる。
+version: 2
+registries:
+  android-tools:
+    type: maven-repository
+    url: https://raw.githubusercontent.com/takahiro-o8/android-tools/maven
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    registries:
+      - android-tools
+    schedule:
+      interval: monthly
+    groups:
+      all:
+        patterns: ['*']
+    open-pull-requests-limit: 1

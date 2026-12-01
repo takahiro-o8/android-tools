@@ -1,0 +1,35 @@
+# 全アプリ共通：Dependabot のライブラリ更新を検査し、通れば自動で取り込んで正式ビルドを走らせる再利用ワークフロー。
+# 各アプリの .github/workflows/dependencies.yml から呼ぶ（docs/BUILD.md）。
+name: ライブラリ更新の自動取り込み（共通）
+on:
+  workflow_call:
+jobs:
+  merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.1'
+      - name: 単体テスト・lint・ビルド（署名なし）
+        run: |
+          tasks=(":app:testDebugUnitTest" ":app:lintDebug" ":app:assembleDebug")
+          if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
+      - name: 取り込んで正式ビルドを開始
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          gh pr merge "$PR_URL" --squash --delete-branch
+          # GITHUB_TOKEN による取り込みでは push のワークフローが動かないため、明示的に起動する
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main

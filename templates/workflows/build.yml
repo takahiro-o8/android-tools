@@ -3,7 +3,7 @@
 name: Build APK
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!dependabot/**']
     paths:
       - 'app/src/main/**'
       - 'app/build.gradle.kts'

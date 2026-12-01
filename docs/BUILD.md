@@ -1,9 +1,12 @@
 # ビルド・署名・配布（全アプリ共通）
 
 ## 流れ
-mainへPush（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が`assembleRelease` → 既存の固定鍵で署名 → 検証 → 正式Releaseに公開 → 最新3件より古いReleaseを削除。
+Push（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testReleaseUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
+- **main**：正式Releaseに公開し、最新3件より古いReleaseを削除する。本文には前回の正式版からのコミットの1行目が「変更内容」として載る。
+- **main以外のブランチ**：公開しない。検証済みのAPKがその実行の成果物（Artifacts、14日保存）に残る。書き直しなど作業途中のものはブランチで進める。
 
 共通Actionが自動で行うこと（どれかに失敗すると公開を止め、前の正式版はそのまま残る）：
+- 単体テストとlintを通す（`quality-checks: false`で一時的に外せるが、外したままにしない）
 - 署名済みAPKの実体から、アプリID・versionCode・versionName・署名証明書SHA-256を照合する
 - 公開済みのすべての正式APKより、表示名と内部番号の両方が大きいことを確かめる
 - 同じソースの二重ビルドを省き、古いビルドが新しいコードを上書きしないようにし、公開を直列にする
@@ -45,8 +48,27 @@ defaultConfig {
 4. Actions → Build APK → Run workflow で`initialize_new_key`を初回だけオンにする。鍵と証明書の指紋がコミットされ、最初のAPKが公開される。
 5. 以後はmainへのPushだけで更新される。
 
+## 共通部品ライブラリ
+このリポジトリの`library/`。テーマ・Google Sans・設定画面の部品・停止の記録（`core`）と、ウィジェットの文字の共通仕様（`core-widget`、Glance）。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない）。
+
+アプリ側の設定：
+
+```kotlin
+// settings.gradle.kts の dependencyResolutionManagement.repositories
+maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
+
+// app/build.gradle.kts
+implementation("app.simple:core:1.0.0")
+implementation("app.simple:core-widget:1.0.0") // 自作ウィジェットがあるアプリだけ
+```
+
+`Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。
+
+## ライブラリの自動更新
+各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品を含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が単体テスト・lint・ビルドを通したら自動で取り込み、正式ビルドを起動する。
+
 ## アプリ側のワークフロー
-各アプリの`build.yml`は、トリガー（`paths`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
+各アプリの`build.yml`は、トリガー（`branches: ['**', '!dependabot/**']`と`paths`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
 
 | 入力 | 内容 |
 |---|---|
@@ -56,6 +78,7 @@ defaultConfig {
 | `keystore-file` | 1-Secret方式の鍵ファイル |
 | `signing-mode` | `properties`（標準）か`env` |
 | `initialize-new-key` | 1-Secret方式の鍵を初回だけ作る |
+| `quality-checks` | 単体テストとlint（標準は`true`） |
 | `retired-application-ids` | アプリIDを変えたときの旧ID。旧IDの公開版を版数の比較から外す |
 
 Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`・`KEY_ALIAS`（必要なアプリだけ）。

@@ -33,3 +33,14 @@
 - 共通ワークフローがOIDCトークンの`job_workflow_sha`で自分自身のコミットを調べるようにし、各アプリは`uses:`のSHAだけを書けばよくした（呼び出し側に`id-token: write`が必要）。
 - オーナーがFileのアプリIDからアカウント名を外すことを指示（旧版のデータは引き継がないことを了承）。公開済みAPKのアプリIDが違うと公開を止める検査はそのままにし、`retired-application-ids`に書いた旧IDの公開版だけを版数の比較から外せるようにした。
 - 1-Secret方式の鍵作成からマーカーファイル経由の分岐を削除（Run workflowでの明示実行だけ）。
+
+## 2026-12-02 標準構成への移行（独自ルールを極力廃止）
+
+オーナーが「外部ライブラリは使ってよい。独自ルールは極力廃止し、手間やリスクよりあるべき姿を優先」「全アプリをComposeで書き直す」と指示。リポジトリは統合せず、アプリごとに分けたまま（AIの作業範囲・Release・Obtainiumがアプリごとに分かれ、失敗の影響も1アプリで止まるため）。
+- 全アプリの標準構成：Compose + Material 3、単一Activity + Navigation、ViewModel + StateFlow、Hilt、コルーチン、DataStore、Room、kotlinx.serialization、OkHttp、Coil、WorkManager、Glance。
+- 共通部品はこのリポジトリの`library/`でライブラリにし、`maven`ブランチ（raw.githubusercontent.com）から版番号付きで配る。公開リポジトリなので認証は不要。
+- 公開前に単体テストとlintを必須にした。作業途中はブランチで進め、ブランチでは公開せずAPKを成果物に残す。
+- Release本文に前回の正式版からの変更（コミットの1行目）を載せ、CHANGELOGは持たない。
+- ライブラリはDependabotが毎月まとめて更新し、検査に通れば自動で取り込む。
+- テーマは常に端末に合わせ、アプリ内のテーマ設定は持たない。
+- LINE通知（ビルド結果の通知）は行わない。
