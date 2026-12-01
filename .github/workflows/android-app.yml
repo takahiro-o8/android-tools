@@ -1,14 +1,15 @@
 # 全アプリ共通：署名済みの正式APKを1件ビルドして公開する再利用ワークフロー。
 # 各アプリの .github/workflows/build.yml から、このファイルをコミットSHAで固定して呼ぶ。
+# 呼び出し側は permissions に id-token: write を付ける（このワークフロー自身のコミットを調べるため）。
 # 使い方は docs/BUILD.md。
 name: Androidアプリの正式APK（共通）
 on:
   workflow_call:
     inputs:
       tools-ref:
-        description: このワークフローを呼んだときと同じ android-tools のコミットSHA
+        description: 通常は空。空ならこのワークフロー自身のコミットのスクリプトを使う
         type: string
-        required: true
+        default: ''
       app-name:
         description: APK名・Release名に使うアプリ名（英数字）
         type: string
@@ -40,6 +41,10 @@ on:
       timeout-minutes:
         type: number
         default: 45
+      retired-application-ids:
+        description: アプリIDを変更したときの旧ID（カンマ区切り）
+        type: string
+        default: ''
       initialize-new-key:
         description: 1-Secret方式の鍵を初回だけ作る（新規アプリのみ）
         type: boolean
@@ -58,11 +63,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
+      - name: この共通ワークフロー自身のコミットを調べる
+        id: tools
+        shell: bash
+        env:
+          TOOLS_REF: ${{ inputs.tools-ref }}
+        run: |
+          set -euo pipefail
+          sha="$TOOLS_REF"
+          if [ -z "$sha" ]; then
+            if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+              echo "::error::呼び出し側の permissions に id-token: write が必要です"
+              exit 1
+            fi
+            token="$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=android-tools" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')"
+            echo "::add-mask::$token"
+            sha="$(python3 -c 'import base64,json,sys; p=sys.argv[1].split(".")[1]; p+="="*(-len(p)%4); c=json.loads(base64.urlsafe_b64decode(p)); r=c["job_workflow_ref"]; assert r.startswith("takahiro-o8/android-tools/.github/workflows/android-app.yml@"), r; print(c["job_workflow_sha"])' "$token")"
+          fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::android-tools のコミットを特定できません"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
           repository: takahiro-o8/android-tools
-          ref: ${{ inputs.tools-ref }}
+          ref: ${{ steps.tools.outputs.sha }}
           path: .android-tools
       - uses: actions/setup-java@v4
         if: ${{ inputs.initialize-new-key }}
@@ -92,3 +120,4 @@ jobs:
           key-password: ${{ secrets.KEY_PASSWORD }}
           expected-certificate: ${{ inputs.expected-certificate }}
           expected-certificate-file: ${{ inputs.expected-certificate-file }}
+          retired-application-ids: ${{ inputs.retired-application-ids }}

@@ -35,6 +35,9 @@ inputs:
   signing-mode:
     description: properties or env
     default: properties
+  retired-application-ids:
+    description: アプリIDを変更したときの旧ID（カンマ区切り）。旧IDの公開版を版数の比較から外す
+    default: ''
 runs:
   using: composite
   steps:
@@ -67,6 +70,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
         EXPECTED_APP_ID: ${{ inputs.expected-application-id }}
+        RETIRED_APPLICATION_IDS: ${{ inputs.retired-application-ids }}
       run: |
         set -euo pipefail
         source_sha="${CI_SOURCE_SHA:-$GITHUB_SHA}"
@@ -124,6 +128,7 @@ runs:
         EXPECTED_CERT: ${{ inputs.expected-certificate }}
         EXPECTED_CERT_FILE: ${{ inputs.expected-certificate-file }}
         EXPECTED_APP_ID: ${{ inputs.expected-application-id }}
+        RETIRED_APPLICATION_IDS: ${{ inputs.retired-application-ids }}
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
       run: bash "${{ github.action_path }}/build.sh"

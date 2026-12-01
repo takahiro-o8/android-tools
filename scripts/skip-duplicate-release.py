@@ -7,7 +7,7 @@ import json
 import re
 import subprocess
 import sys
-from release_versions import MAX_CODE, PROVEN_RE, semantic
+from release_versions import MAX_CODE, PROVEN_RE, retired_packages, semantic
 
 
 def command(*args):
@@ -37,6 +37,7 @@ def main():
         return 2
     # The greatest verified Android versionCode identifies the newest update.
     # Publication dates can be reordered (e.g. a delayed older job).
+    retired = retired_packages()
     known = []
     for release in formal:
         assets = [a for a in release["assets"] if a.get("name", "").lower().endswith(".apk")]
@@ -44,6 +45,8 @@ def main():
         if len(assets) != 1 or len(metadata) != 1:
             return 2  # Normal build performs actual-APK fallback verification.
         version = metadata[0]
+        if version.group(1) in retired and version.group(1) != args.expected_package:
+            continue  # 旧アプリIDの公開版は比較しない
         if version.group(1) != args.expected_package:
             raise ValueError("Published APK has another applicationId")
         semantic(version.group(3), legacy=True)
@@ -51,6 +54,8 @@ def main():
         if not 1 <= code <= MAX_CODE:
             raise ValueError("Invalid published Android versionCode")
         known.append((code, release))
+    if not known:
+        return 2
     if len({item[0] for item in known}) != len(known):
         return 2  # Ambiguous duplicate codes require full lineage verification.
     latest = max(known, key=lambda item: item[0])[1]

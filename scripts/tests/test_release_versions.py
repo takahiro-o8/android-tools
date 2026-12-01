@@ -99,6 +99,21 @@ class VersionPolicy(unittest.TestCase):
                 published_apks("owner/repo", PACKAGE, "aapt")
 
 
+    def test_retired_application_id_is_ignored_only_when_listed(self):
+        rows = [release(body="Verified-APK: package=com.old.app; versionCode=40; versionName=1.4.7"),
+                release(code=5, name="1.5.0")]
+        with patch("release_versions.command", return_value=json.dumps(rows)), patch.dict("os.environ", {"RETIRED_APPLICATION_IDS": "com.old.app"}):
+            self.assertEqual(published_apks("owner/repo", PACKAGE, "aapt"), [apk("1.5.0", 5)])
+        with patch("release_versions.command", return_value=json.dumps(rows)), patch.dict("os.environ", {"RETIRED_APPLICATION_IDS": ""}), self.assertRaises(ValueError):
+            published_apks("owner/repo", PACKAGE, "aapt")
+
+    def test_duplicate_guard_builds_when_only_retired_releases_exist(self):
+        script = Path(__file__).resolve().parents[1] / "skip-duplicate-release.py"
+        main = runpy.run_path(str(script))["main"]
+        old = release(body="Verified-APK: package=com.old.app; versionCode=40; versionName=1.4.7")
+        with patch.dict(main.__globals__, {"command": lambda *a: json.dumps([[old]])}), patch.dict("os.environ", {"RETIRED_APPLICATION_IDS": "com.old.app"}), patch.object(sys, "argv", [str(script), "--repo", "owner/repo", "--expected-package", PACKAGE, "--source-sha", "a" * 40]):
+            self.assertEqual(main(), 2)
+
     def test_duplicate_guard_uses_max_code_not_latest_publication(self):
         script = Path(__file__).resolve().parents[1] / "skip-duplicate-release.py"
         main = runpy.run_path(str(script))["main"]

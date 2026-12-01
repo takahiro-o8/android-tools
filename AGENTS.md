@@ -37,6 +37,6 @@
 - LINE通知を使うときは[docs/LINE_MESSAGING.md](docs/LINE_MESSAGING.md)。
 
 ## この共通基盤を変えるとき
-- 各アプリは共通ワークフローをコミットSHAで固定して呼んでいる。共通側を変えたら、各アプリのSHAを更新し、実際のビルド結果を確かめる。文書を直しただけではビルドの動きは変わらない。
+- 各アプリは共通ワークフローをコミットSHAで固定して呼んでいる。共通側を変えたら、各アプリの`uses:`のSHAを更新し、実際のビルド結果を確かめる。文書を直しただけではビルドの動きは変わらない。
 - ローカル確認：`python3 -m unittest discover -s scripts/tests`、`bash -n actions/build/build.sh`
 - 判断の記録は[docs/DECISIONS.md](docs/DECISIONS.md)。

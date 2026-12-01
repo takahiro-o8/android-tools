@@ -49,6 +49,15 @@ def validate_identity(repo, package):
         raise ValueError("Invalid Android applicationId")
 
 
+def retired_packages():
+    """アプリIDを変更したアプリの旧ID（環境変数 RETIRED_APPLICATION_IDS、カンマ・空白区切り）。"""
+    ids = [x for x in re.split(r"[,\s]+", os.environ.get("RETIRED_APPLICATION_IDS", "")) if x]
+    for package in ids:
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+", package):
+            raise ValueError("Invalid retired applicationId")
+    return set(ids)
+
+
 def manifest(aapt, path):
     text = command([aapt, "dump", "badging", str(path)])
     first = next((line for line in text.splitlines() if line.startswith("package:")), "")
@@ -65,6 +74,7 @@ def published_apks(repo, package, aapt):
     # page boundary rather than overlooking a version on a subsequent page.
     if not isinstance(releases, list) or len(releases) >= 100:
         raise ValueError("Cannot exhaustively verify existing releases; stop publication")
+    retired = retired_packages()
     result = []
     with tempfile.TemporaryDirectory(prefix="published-apks-", dir=os.environ.get("RUNNER_TEMP")) as d:
         for release in releases:
@@ -93,6 +103,8 @@ def published_apks(repo, package, aapt):
                         raise ValueError("Unable to inspect a published APK")
                     versions.append(manifest(aapt, target))
             for version in versions:
+                if version.package in retired and version.package != package:
+                    continue  # 旧アプリIDの公開版は別アプリなので履歴に含めない
                 if version.package != package:
                     raise ValueError("Published APK has another applicationId: " + version.package)
                 if not 1 <= version.code <= MAX_CODE:

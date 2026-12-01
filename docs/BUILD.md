@@ -34,6 +34,7 @@ defaultConfig {
 ## 署名鍵
 - **従来方式**（Launcher・Limitless・G widget+・LinkAutoDL）：既存の鍵をSecrets（Base64とパスワード）で渡す。証明書SHA-256をワークフローに固定している。
 - **1-Secret方式**（File・Voice Memory・新規アプリ）：パスワードで暗号化したPKCS12を非公開Gitの`signing/`に置き、パスワードだけをSecretにする。非公開リポジトリと強いパスワードが前提。
+- アプリIDを変えるときは、旧IDを`retired-application-ids`に書く（旧IDの公開版は別アプリとして扱われ、3件保持の整理で順に消える）。端末では別アプリになるので、旧アプリのデータは引き継がれない。
 - 鍵を失うと既存アプリへ上書き更新できない。オーナーは再インストールを許容しているので、鍵のバックアップは作らない。新しい鍵を作るのはオーナーが明示したときだけ。デバッグ鍵の本番配布や、別アプリの鍵の流用はしない。
 - Secretsの値はGitHubの画面からもAPIからも読み出せない。推測しない。
 
@@ -45,18 +46,18 @@ defaultConfig {
 5. 以後はmainへのPushだけで更新される。
 
 ## アプリ側のワークフロー
-各アプリの`build.yml`は、トリガー（`paths`）・`permissions: contents: write`・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
+各アプリの`build.yml`は、トリガー（`paths`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
 
 | 入力 | 内容 |
 |---|---|
-| `tools-ref` | `uses:`の`@`と同じandroid-toolsのコミットSHA（必須） |
 | `app-name` / `application-id` | APK名に使う名前 / 変えないアプリID（必須） |
 | `key-alias` | 鍵のエイリアス。Secretで渡すときは空にしてSecret `KEY_ALIAS` |
 | `expected-certificate` / `expected-certificate-file` | 証明書SHA-256（従来方式は値、1-Secret方式はファイル） |
 | `keystore-file` | 1-Secret方式の鍵ファイル |
 | `signing-mode` | `properties`（標準）か`env` |
 | `initialize-new-key` | 1-Secret方式の鍵を初回だけ作る |
+| `retired-application-ids` | アプリIDを変えたときの旧ID。旧IDの公開版を版数の比較から外す |
 
 Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`・`KEY_ALIAS`（必要なアプリだけ）。
 
-共通側を変えたら、各アプリの`@SHA`と`tools-ref`を新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
+共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
