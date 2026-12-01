@@ -1,0 +1,110 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.simple",
+    "module": "core-widget",
+    "version": "1.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.glance",
+          "module": "glance-appwidget",
+          "version": {
+            "requires": "1.1.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-widget-1.0.0.aar",
+          "url": "core-widget-1.0.0.aar",
+          "size": 2996,
+          "sha512": "11d40541348d9d1cac95020763996ffb1c9c112aab53587758c361c74a388ed6069e7a12144fa11dbc3c7c06fb377a52918b0cd215343bf1dbf374b02601a3bd",
+          "sha256": "548a3aba568169d87b1f71e8997fdcc4a8bbaca622447d2d047706aec1b5299f",
+          "sha1": "ca28f0990c2054e264988cab34940ac5510fa5f1",
+          "md5": "3f75a7b5faa6d3781eded54569a75321"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.glance",
+          "module": "glance-appwidget",
+          "version": {
+            "requires": "1.1.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-widget-1.0.0.aar",
+          "url": "core-widget-1.0.0.aar",
+          "size": 2996,
+          "sha512": "11d40541348d9d1cac95020763996ffb1c9c112aab53587758c361c74a388ed6069e7a12144fa11dbc3c7c06fb377a52918b0cd215343bf1dbf374b02601a3bd",
+          "sha256": "548a3aba568169d87b1f71e8997fdcc4a8bbaca622447d2d047706aec1b5299f",
+          "sha1": "ca28f0990c2054e264988cab34940ac5510fa5f1",
+          "md5": "3f75a7b5faa6d3781eded54569a75321"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "core-widget-1.0.0-sources.jar",
+          "url": "core-widget-1.0.0-sources.jar",
+          "size": 1636,
+          "sha512": "ad7c64548a297ddfb2f38f082e52a74fa9fbaf9c6d134f4d842393bb1951b27f755db00532de35507b3d5fdf9934ef1bfe98e390cba9f0342e6b89019af01d67",
+          "sha256": "fbebf0411c078b84b24f29f1f193708e23671dd852aeca12182537a8b5d83414",
+          "sha1": "a8724b8310ca18d337a75c463b067a124306a8a1",
+          "md5": "158b84fa8f3faddf56c70b0965e3fc91"
+        }
+      ]
+    }
+  ]
+}
