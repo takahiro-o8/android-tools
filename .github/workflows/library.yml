@@ -1,0 +1,61 @@
+# 共通部品ライブラリ（library/）をビルド・検査し、mainでは maven ブランチへ公開する。
+# 公開先: https://raw.githubusercontent.com/takahiro-o8/android-tools/maven
+name: 共通部品ライブラリ
+on:
+  push:
+    paths:
+      - 'library/**'
+      - '.github/workflows/library.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.1'
+      - name: テスト・lint・ビルド
+        run: gradle -p library test lintRelease assembleRelease --no-daemon
+      - name: mainなら maven ブランチへ公開（同じ版は公開しない）
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^LIBRARY_VERSION=//p' library/version.properties | tr -d '[:space:]')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::LIBRARY_VERSION が不正です"; exit 1; }
+          repo_dir="$RUNNER_TEMP/maven"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$url" refs/heads/maven >/dev/null; then
+            git clone --quiet --depth 1 --branch maven "$url" "$repo_dir"
+          else
+            mkdir -p "$repo_dir"
+            git -C "$repo_dir" init --quiet -b maven
+            git -C "$repo_dir" remote add origin "$url"
+          fi
+          if [ -d "$repo_dir/app/simple/core/$version" ]; then
+            echo "::notice::共通部品 $version は公開済みです。変更を公開するには library/version.properties の版を上げてください。"
+            exit 0
+          fi
+          MAVEN_REPO_DIR="$repo_dir" gradle -p library publishAllPublicationsToLocalRepository --no-daemon
+          cd "$repo_dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "共通部品 $version を公開（${GITHUB_SHA:0:7}）"
+          git push --quiet origin maven
+          echo "::notice::共通部品 $version を公開しました"

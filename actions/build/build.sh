@@ -91,12 +91,30 @@ export CI_VERSION_CODE="${release_version[0]}"
 export CI_VERSION_NAME="${release_version[1]}"
 export AI_USAGE_VERSION_CODE="$CI_VERSION_CODE"
 echo "Assembling $APP_NAME $CI_VERSION_NAME ($CI_VERSION_CODE)"
-if [ -f gradlew ]; then bash ./gradlew ":$MODULE:assembleRelease" --no-daemon; else gradle ":$MODULE:assembleRelease" --no-daemon; fi
+tasks=(":$MODULE:assembleRelease")
+if [ "${QUALITY_CHECKS:-true}" = "true" ]; then
+  # 公開の前に単体テストとlintを通す（失敗したら公開しない）。
+  tasks=(":$MODULE:testReleaseUnitTest" ":$MODULE:lintRelease" "${tasks[@]}")
+fi
+if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
 apk=$(find "$MODULE/build/outputs/apk/release" -name '*.apk' -type f | head -1)
 test -n "$apk" && test -s "$apk" || { echo "::error::Release APK not found"; exit 1; }
 tools="$ANDROID_HOME/build-tools/37.0.0"
 "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
 grep -Fqi "$approved" "$RUNNER_TEMP/apk-signature.txt" || { echo "::error::APK signing certificate mismatch"; exit 1; }
+if [ "${PUBLISH:-true}" != "true" ]; then
+  # ブランチでの検証ビルド：公開済み版との関係まで確かめ、APKは成果物として残す。
+  python3 .android-tools/scripts/verify-release-lineage.py \
+    --candidate "$apk" --aapt "$tools/aapt" \
+    --expected-package "$EXPECTED_APP_ID" \
+    --expected-code "$CI_VERSION_CODE" \
+    --expected-name "$CI_VERSION_NAME" \
+    --repo "$GH_REPO"
+  mkdir -p "$RUNNER_TEMP/branch-apk"
+  cp "$apk" "$RUNNER_TEMP/branch-apk/$APP_NAME-$CI_VERSION_NAME-${GITHUB_SHA:0:7}.apk"
+  echo "::notice::検証ビルドに成功（公開はしない）。APKはこの実行の成果物にあります。"
+  exit 0
+fi
 # Verify the exact Android package name and CI version against the *actual APK*
 # after signing. The lineage tool also compares the numeric versionCode against
 # every retained published APK, downloading older assets only when needed.
@@ -143,7 +161,10 @@ name="$APP_NAME-$CI_VERSION_NAME.apk"
 cp "$apk" "$name"
 tag="v$CI_VERSION_NAME"
 if gh release view "$tag" >/dev/null 2>&1; then echo "::error::Release already exists"; exit 1; fi
+# 前回の正式版からの変更（コミットの1行目）をReleaseの本文に載せる。
+changes="$(python3 .android-tools/scripts/release-changes.py --repo "$GH_REPO" --source-sha "$source_sha" || true)"
+notes="$(printf '%s\n\nSigned production APK from %s\nVerified-APK: package=%s; versionCode=%s; versionName=%s' "${changes:-## 変更内容\n- （取得できませんでした）}" "$source_sha" "$EXPECTED_APP_ID" "$CI_VERSION_CODE" "$CI_VERSION_NAME")"
 gh release create "$tag" "$name" --target "$source_sha" --title "$APP_NAME $CI_VERSION_NAME" \
-  --notes "$(printf 'Signed production APK from %s\nVerified-APK: package=%s; versionCode=%s; versionName=%s' "$source_sha" "$EXPECTED_APP_ID" "$CI_VERSION_CODE" "$CI_VERSION_NAME")" --latest
+  --notes "$notes" --latest
 echo "Published https://github.com/$GH_REPO/releases/tag/$tag"
 python3 .android-tools/scripts/retain-apk-versions.py --keep 3 --apply --remove-aux

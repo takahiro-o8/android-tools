@@ -1,5 +1,5 @@
 name: Production APK build
-description: Build only one signed production APK on main and retain three releases.
+description: 署名済みAPKをビルド・検証し、mainでは正式Releaseに公開して3件を保持する。ブランチでは検証だけ行いAPKを成果物として残す。
 inputs:
   app-name:
     description: APK display name
@@ -38,6 +38,12 @@ inputs:
   retired-application-ids:
     description: アプリIDを変更したときの旧ID（カンマ区切り）。旧IDの公開版を版数の比較から外す
     default: ''
+  publish:
+    description: true なら正式Releaseに公開する（main用）。false ならビルドと検証だけ行い、APKをActionsの成果物に残す
+    default: 'true'
+  quality-checks:
+    description: true なら単体テストとlintに通らないと先へ進まない
+    default: 'true'
 runs:
   using: composite
   steps:
@@ -71,8 +77,13 @@ runs:
         GH_REPO: ${{ github.repository }}
         EXPECTED_APP_ID: ${{ inputs.expected-application-id }}
         RETIRED_APPLICATION_IDS: ${{ inputs.retired-application-ids }}
+        PUBLISH: ${{ inputs.publish }}
       run: |
         set -euo pipefail
+        if [ "$PUBLISH" != "true" ]; then
+          echo "build=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
         source_sha="${CI_SOURCE_SHA:-$GITHUB_SHA}"
         main_sha="$(git ls-remote origin refs/heads/main | cut -f1)"
         if [ -z "$main_sha" ]; then
@@ -129,6 +140,15 @@ runs:
         EXPECTED_CERT_FILE: ${{ inputs.expected-certificate-file }}
         EXPECTED_APP_ID: ${{ inputs.expected-application-id }}
         RETIRED_APPLICATION_IDS: ${{ inputs.retired-application-ids }}
+        PUBLISH: ${{ inputs.publish }}
+        QUALITY_CHECKS: ${{ inputs.quality-checks }}
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
       run: bash "${{ github.action_path }}/build.sh"
+    - uses: actions/upload-artifact@v4
+      if: steps.preflight.outputs.build == 'true' && inputs.publish != 'true'
+      with:
+        name: ${{ inputs.app-name }}-branch-apk
+        path: ${{ runner.temp }}/branch-apk/*.apk
+        retention-days: 14
+        if-no-files-found: error

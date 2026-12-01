@@ -1,4 +1,5 @@
-# 全アプリ共通：署名済みの正式APKを1件ビルドして公開する再利用ワークフロー。
+# 全アプリ共通：署名済みAPKをビルド・検証し、mainなら正式Releaseに公開する再利用ワークフロー。
+# main以外のブランチでは公開せず、APKをActionsの成果物として残す。
 # 各アプリの .github/workflows/build.yml から、このファイルをコミットSHAで固定して呼ぶ。
 # 呼び出し側は permissions に id-token: write を付ける（このワークフロー自身のコミットを調べるため）。
 # 使い方は docs/BUILD.md。
@@ -45,6 +46,10 @@ on:
         description: アプリIDを変更したときの旧ID（カンマ区切り）
         type: string
         default: ''
+      quality-checks:
+        description: 単体テストとlintに通らないと公開しない
+        type: boolean
+        default: true
       initialize-new-key:
         description: 1-Secret方式の鍵を初回だけ作る（新規アプリのみ）
         type: boolean
@@ -121,3 +126,5 @@ jobs:
           expected-certificate: ${{ inputs.expected-certificate }}
           expected-certificate-file: ${{ inputs.expected-certificate-file }}
           retired-application-ids: ${{ inputs.retired-application-ids }}
+          publish: ${{ github.ref == 'refs/heads/main' }}
+          quality-checks: ${{ inputs.quality-checks }}
