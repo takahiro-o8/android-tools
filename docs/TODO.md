@@ -16,15 +16,15 @@
 | G widget+ | 2.5.0 | 移行済み（Room・DataStore・Hilt・コルーチン）。残りは下 | 8cd0c66 |
 | File | 1.6.0 | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | 未着手 | 69e3d4a（旧） |
-| Limitless | 4.1.0 | 第1段のみ（最新ライブラリ・停止の記録・R8・keystore.properties署名）。画面はViews、ウィジェットはRemoteViews | a5479e1 |
+| Limitless | 4.2.0 | 第2段まで（画面をCompose・単一Activity・Hilt・DataStore・コルーチン）。ウィジェットとその編集部品はRemoteViews・Views（第3段でGlance） | a5479e1 |
 | Launcher | 4.4.1 | 未着手 | 69e3d4a（旧） |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
 ## 残作業（この順に）
 
-### 1. Limitless：Composeで書き直し（第2段）
-AIサービス・通信量などの利用枠をウィジェットに出す（約7,500行、テスト60本）。第1段（4.1.0）は済み。残りと一時的に外したテスト6件は limitless の`docs/TODO.md`。第2段＝画面のCompose化、第3段＝ウィジェットのGlance化（オーナーのGOあり「第二段実施。完了後に3弾実施」）。進め方の具体案（行き先・残す入口・DataStoreへ移す設定と移さない設定・テストの置き換え）は limitless の`docs/TODO.md`に書いてある。ウィジェットはGlance＋共通部品`core-widget`の`WidgetText`。認証情報は端末内で暗号化、未取得と0を区別、異なる利用枠を合算しない。署名は4.1.0から共通の`keystore.properties`方式（鍵・Secretは従来どおり）。
+### 1. Limitless：ウィジェットをGlanceで書き直し（第3段）
+AIサービス・通信量などの利用枠をウィジェットに出す。第1段（4.1.0）・第2段（4.2.0、画面のCompose化）は済み。第3段のGOあり（「第二段実施。完了後に3弾実施」）。進め方と残したもの（`traffic`・`widget_selection`のDataStore移行、ウィジェット編集部品のCompose化、一時的に外したテスト3件）は limitless の`docs/TODO.md`。受け手のクラス名は変えない。未取得と0を区別、異なる利用枠を合算しない。
 
 ### 2. Launcher：Composeで書き直し
 ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。「外部ライブラリを使わない」ルールはオーナー指示で廃止済み。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。停止の記録と安全モードは共通部品の`CrashLog`へ置き換える。注意事項は launcher の`AGENTS.md`。
@@ -52,5 +52,5 @@ g-widget の`docs/TODO.md`：Glance化の検証（ADR-0039の画像方式を保�
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`・`standard1`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`・`compose`、g-widget `standard`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
+- 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`・`standard1`・`compose`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`・`compose`、g-widget `standard`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
 - （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
