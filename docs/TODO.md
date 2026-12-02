@@ -13,7 +13,7 @@
 | アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
 |---|---|---|---|---|
 | G widget+ | 2.5.1 | — | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
-| File | 1.6.1 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| File | 1.6.1 | `signing-unification` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
 | Launcher | 4.9.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0）済み。第3段：試作のホーム（4.7.0追加、4.7.1で設定の「試作のホームを使う」で切り替え、4.8.0で長押しの移動・削除・フォルダ作成・アプリのメニュー、4.9.0でウィジェット操作：サイズ変更の枠・透過・一覧から置く・スタック/混在フォルダ・アプリからの「ホーム画面に追加」・掃除）。続きは第3段の4（フォルダの中の並べ替えと名前・アニメーション・初回起動・回転）（launcher の docs/TODO.md） | 0448237 |
@@ -46,4 +46,4 @@
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- File・Voice Memoryの署名方式統一：旧Secretの元の値は手元になく、オーナーは再インストールを了承済み。Voice Memoryの暗号化バックアップも取得済みとの報告。独立した新しいPKCS12鍵をアプリごとに生成し、Base64とパスワードをActions Secretsに登録する。本人が新Secretの登録と公開証明書SHA-256の通知を行った後、各ワークフロー（Voice Memoryのローカル署名も含む）・証明書固定値・共通テンプレート・文書を更新し、検証ビルドを通して公開する。新APK公開前は旧Secret・旧鍵・既存APKを消さない。
+- File・Voice Memoryの署名方式統一：旧Secretの元の値は手元になく、オーナーは再インストールを了承済み。Voice Memoryの暗号化バックアップも取得済みとの報告。独立した新しいPKCS12鍵をアプリごとに生成し、Base64とパスワードをActions Secretsに登録する。本人は新Secret4件を登録済み（2026-12-03のGO）。作業順はA（署名統一）→C（File残改善）→F（Voice Memory標準化）。Fileの `signing-unification` で着手。各ワークフロー（Voice Memoryのローカル署名も含む）・証明書固定値・共通テンプレート・文書を更新し、検証ビルドを通して公開する。新APK公開前は旧Secret・旧鍵・既存APKを消さない。
