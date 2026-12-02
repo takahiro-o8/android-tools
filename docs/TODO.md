@@ -45,7 +45,7 @@
 - リポジトリは`add_repo`（書き込みが要るときは`access: push`）で追加し、`git clone --depth 1`。Pushは`git -c push.negotiate=true push`
 - この環境からは**ブランチの削除ができない**（gitもAPIも拒否される）。使い終わったブランチはオーナーに削除を頼む
 - `gh api`でActionsの実行結果・Releasesは読める。ブランチの検証ビルドの結果も同じく確認できる
-- ローカルビルド：`docs/BUILD.md`の「ローカルでのビルド」。Gradle 9.9.x と Android SDK 37.2 を入れ、Maven Centralの429はGoogleのミラーで回避、`LC_ALL=C.UTF-8`、メモリ不足なら`--no-daemon --max-workers=2`
+- ローカルビルド：`bash scripts/setup-local-build.sh`（`docs/BUILD.md`の「ローカルでのビルド」）。Gradle 9.9.x と Android SDK 37.2 を入れ、Maven Centralの429はGoogleのミラーで回避、`LC_ALL=C.UTF-8`、メモリ不足なら`--no-daemon --max-workers=2`
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること

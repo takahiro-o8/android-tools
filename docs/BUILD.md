@@ -88,7 +88,7 @@ Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`�
 共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
 
 ## ローカルでのビルド（AIの開発環境）
-Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。
+Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。下の1〜3は`bash scripts/setup-local-build.sh`で一度に済む（このリポジトリを取得して実行。できた`~/android-env/g.sh`をアプリのリポジトリの中で`gradle`の代わりに使う）。
 1. Gradle（`services.gradle.org`）と`commandlinetools`（`dl.google.com`）を取得し、`sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"`。
 2. Maven Centralが429を返す環境では、`~/.gradle/init.d/`の初期化スクリプトでGoogleのミラー（`https://maven-central.storage-download.googleapis.com/maven2/`）を先に使う。リポジトリには入れない。
 3. 日本語のファイル名を扱うテストがあるので、ロケールはUTF-8（`LC_ALL=C.UTF-8`）にする。メモリが少ない環境では`--no-daemon --max-workers=2`。
