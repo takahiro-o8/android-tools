@@ -35,18 +35,17 @@ defaultConfig {
 リリース署名はルートの`keystore.properties`（`storeFile`/`storePassword`/`keyAlias`/`keyPassword`、Gitに入れない）を読む。
 
 ## 署名鍵
-- **従来方式**（Launcher・Limitless・G widget+・LinkAutoDL）：既存の鍵をSecrets（Base64とパスワード）で渡す。証明書SHA-256をワークフローに固定している。
-- **1-Secret方式**（File・Voice Memory・新規アプリ）：パスワードで暗号化したPKCS12を非公開Gitの`signing/`に置き、パスワードだけをSecretにする。非公開リポジトリと強いパスワードが前提。
-- アプリIDを変えるときは、旧IDを`retired-application-ids`に書く（旧IDの公開版は別アプリとして扱われ、3件保持の整理で順に消える）。端末では別アプリになるので、旧アプリのデータは引き継がれない。
-- 鍵を失うと既存アプリへ上書き更新できない。オーナーは再インストールを許容しているので、鍵のバックアップは作らない。新しい鍵を作るのはオーナーが明示したときだけ。デバッグ鍵の本番配布や、別アプリの鍵の流用はしない。
-- Secretsの値はGitHubの画面からもAPIからも読み出せない。推測しない。
+- **標準方式**：アプリごとに独立した鍵を用意し、GitHub Actions SecretsにBase64化した鍵とパスワードを登録する。PKCS12/JKSをGitに置かない。公開証明書のSHA-256とアプリIDはビルド定義に固定する。
+- 既存アプリの鍵・パスワード・アプリIDは変えない。鍵紛失時などの再インストールをオーナーが明示了承した場合だけ、既存鍵を切り替え、新しい証明書を固定して検証する。デバッグ鍵の本番配布や別アプリの鍵の流用はしない。
+- アプリIDを変える場合だけ `retired-application-ids` で旧IDの版を比較から外す。端末では別アプリとなる。
+- Secretsの値はGitHubの画面・APIから読み出せない。推測しない。登録用ファイル・鍵・パスワードをGit・ログに出さない。
 
 ## 新規アプリの立ち上げ
-1. 非公開リポジトリを作り、[templates/workflows/build.yml](../templates/workflows/build.yml)を`.github/workflows/build.yml`にコピーして`APP_*`を置き換える。[templates/version.properties](../templates/version.properties)・[templates/gitignore.example](../templates/gitignore.example)・[templates/AGENTS.md](../templates/AGENTS.md)も使う。
-2. AIが`scripts/generate-new-app-signing-txt.py --repo OWNER/NEWAPP --application-id APP_ID --output <リポジトリ外>/newapp-signing-setup.txt`で、Secretの名前・値（48文字）・登録手順を書いたTXTを作り、ファイルとしてオーナーに渡す。Gitやログには残さない。オーナーにパスワードを考えさせない。
-3. オーナーがリポジトリの Settings → Secrets and variables → Actions に1件登録する。
-4. Actions → Build APK → Run workflow で`initialize_new_key`を初回だけオンにする。鍵と証明書の指紋がコミットされ、最初のAPKが公開される。
-5. 以後はmainへのPushだけで更新される。
+1. 非公開リポジトリを作り、[templates/workflows/build.yml](../templates/workflows/build.yml)をコピーする。[templates/version.properties](../templates/version.properties)・[templates/gitignore.example](../templates/gitignore.example)・[templates/AGENTS.md](../templates/AGENTS.md)も使う。
+2. Git外の開発環境で `python3 scripts/generate-new-app-signing-txt.py --repo OWNER/NEWAPP --application-id APP_ID --alias APP_ALIAS --output /安全な場所/新規ディレクトリ` を実行する（JDKのkeytoolが必要）。生成したBase64とパスワードのTXTはオーナーに安全に渡し、公開証明書SHA-256を記録する。
+3. オーナーが Settings → Secrets and variables → Actions → New repository secret で、生成された2件のSecretを登録する。
+4. テンプレートのAPP_NAME、APP_ALIAS、APP_APPLICATION_ID、APP_CERT_SHA256、APP_KEYSTORE_BASE64_SECRET、APP_KEYSTORE_PASSWORD_SECRETと共通ワークフローのSHAを確定する。
+5. 署名検証済みのブランチをmainへ反映する。通常のpushから正式APKを公開する。既存アプリの鍵は新規生成しない。
 
 ## 共通部品ライブラリ
 このリポジトリの`library/`。テーマ・Google Sans・設定画面の部品・停止の記録（`core`）と、ウィジェットの文字の共通仕様（`core-widget`、Glance）。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない）。
@@ -76,14 +75,12 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.2
 |---|---|
 | `app-name` / `application-id` | APK名に使う名前 / 変えないアプリID（必須） |
 | `key-alias` | 鍵のエイリアス。Secretで渡すときは空にしてSecret `KEY_ALIAS` |
-| `expected-certificate` / `expected-certificate-file` | 証明書SHA-256（従来方式は値、1-Secret方式はファイル） |
-| `keystore-file` | 1-Secret方式の鍵ファイル |
+| `expected-certificate` | 固定した署名証明書SHA-256 |
 | `signing-mode` | `properties`（標準）か`env` |
-| `initialize-new-key` | 1-Secret方式の鍵を初回だけ作る |
 | `quality-checks` | 単体テストとlint（標準は`true`） |
 | `retired-application-ids` | アプリIDを変えたときの旧ID。旧IDの公開版を版数の比較から外す |
 
-Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`・`KEY_ALIAS`（必要なアプリだけ）。
+Secrets：`KEYSTORE_BASE64`・`KEYSTORE_PASSWORD`（必須）、`KEY_PASSWORD`・`KEY_ALIAS`（既存アプリで必要な場合のみ）。
 
 共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
 
