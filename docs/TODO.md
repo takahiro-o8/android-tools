@@ -17,14 +17,14 @@
 | File | 1.6.0 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
-| Launcher | 4.7.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0：設定まわりをCompose）済み。第3段の1（4.7.0）：Composeの「Launcher（試作）」を2つ目のホームアプリとして追加（表示と起動のみ、配置は読むだけ）。続きは第3段の2（長押し・ドラッグ）から（launcher の docs/TODO.md） | 0448237 |
+| Launcher | 4.8.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0）済み。第3段：試作のホーム（4.7.0追加、4.7.1で設定の「試作のホームを使う」で切り替え、4.8.0で長押しの移動・削除・フォルダ作成・アプリのメニュー）。続きは第3段の3（ウィジェット操作）（launcher の docs/TODO.md） | 0448237 |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
 ## 残作業（この順に）
 
 ### 1. Launcher：Composeで書き直し（作業中、ブランチ`compose-home`）
-ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。段の分け方・進み具合は launcher の`docs/TODO.md`、判断は ADR-0058・0059。第1段（4.5.0）・第2段（4.6.0）は済み。第3段の1（4.7.0）で試作のホームを追加済み。残りは第3段の2〜5（長押し・ドラッグ・ウィジェット操作・フォルダ編集、確認後に旧ホーム削除）と設定のDataStore化（第4段）。試作から配置を書き始める前に、Workspaceの扱いを2つのホームで共有する（launcher の docs/TODO.md）。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。
+ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。段の分け方・進み具合は launcher の`docs/TODO.md`、判断は ADR-0058・0059。第1段（4.5.0）・第2段（4.6.0）は済み。第3段の1・2（4.7.0〜4.8.0）で試作のホーム（設定の「試作のホームを使う」で切り替え）と長押しの操作まで済み。残りは第3段の3〜5（長押し・ドラッグ・ウィジェット操作・フォルダ編集、確認後に旧ホーム削除）と設定のDataStore化（第4段）。試作は配置を保存し、今のホームは戻ったときに読み直す（試作がオンの間は今のホームの入口が無効）。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。
 
 ### 2. G widget+ の残り（急がない）
 `Store`・`Cache`・`Net`などの状態や入出力を持つ`object`を、Hiltで受け渡すクラスに（呼び出しは約300か所。進め方は g-widget の`docs/TODO.md`）。Glance化は検証の結果見送り（ADR-0042：値表示のライト用・ダーク用の画像の組をGlanceで渡せない）。自動更新の記録のDataStore化は2.5.1で済み。
@@ -47,5 +47,5 @@
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- Launcher：ブランチ`compose`の削除（第1・2段の作業跡。mainに反映済み）。4.5.0〜4.7.0の実機確認（設定画面・壁紙・個別設定・標識の一覧、端末のホームアプリ設定で「Launcher（試作）」に切り替えて表示と起動）
+- Launcher：ブランチ`compose`の削除（第1・2段の作業跡。mainに反映済み）。4.5.0〜4.7.0の実機確認（設定画面・壁紙・個別設定・標識の一覧、設定の「試作のホームを使う」で切り替えて表示・起動・長押しの移動）
 - （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
