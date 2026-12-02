@@ -3,7 +3,7 @@
 新しいチャット・別のAIはこのファイルから再開する。まず`AGENTS.md`（共通ルール）と`docs/BUILD.md`（ビルドの仕組み・ローカルでのビルド手順）を読む。
 
 ## 何をしているか
-オーナーの指示（2026-12-02）：「外部ライブラリは使ってよい。独自ルールは極力廃止し、手間やリスクよりあるべき姿を優先」「全アプリをComposeで書き直す」「リポジトリは統合せずアプリごとに分ける」「LINE通知はやらない」「テーマ設定は持たず端末に合わせる」。
+オーナーの指示（2026-12-02）：「外部ライブラリは使ってよい。独自ルールは極力廃止し、手間やリスクよりあるべき姿を優先」「全アプリをComposeで書き直す」「リポジトリは統合せずアプリごとに分ける」「テーマ設定は持たず端末に合わせる」。
 この計画（下の残作業）への着手のGOは受けている（2026-12-02「つづけて。ただしボイスメモリーは最後」）。各アプリ1本ずつ、作業用ブランチで進め、ブランチの検証ビルドが通ってからmainへ早送りで反映する（mainへのPushで正式版が公開される）。
 
 標準構成（`AGENTS.md`の「実装」）：Compose + Material 3、単一Activity + Navigation Compose、ViewModel + StateFlow、Hilt、コルーチン、DataStore（設定）、Room（構造のあるデータ）、kotlinx.serialization、OkHttp、Coil、WorkManager、Glance（自作ウィジェット）、共通部品ライブラリ`app.simple:core`。
@@ -12,9 +12,8 @@
 
 | アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
 |---|---|---|---|---|
-| LinkAutoDL | 0.4.0 | — | 標準構成に移行済み | ac8b802 |
 | G widget+ | 2.5.1 | — | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
-| File | 1.6.0 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| File | 1.6.1 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
 | Launcher | 4.8.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0）済み。第3段：試作のホーム（4.7.0追加、4.7.1で設定の「試作のホームを使う」で切り替え、4.8.0で長押しの移動・削除・フォルダ作成・アプリのメニュー）。続きは第3段の3（ウィジェット操作）（launcher の docs/TODO.md） | 0448237 |
