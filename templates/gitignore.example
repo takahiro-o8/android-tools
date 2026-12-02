@@ -15,6 +15,6 @@ keystore.properties
 __pycache__/
 *.pyc
 
-# Only this password-encrypted PKCS12 is permitted in the private Git repo.
-# NEVER add plaintext keys, passwords, or keystore.properties.
-!signing/app-release.p12
+# Never commit a keystore (including encrypted PKCS12), password, or signing setup file.
+*_KEYSTORE_BASE64.txt
+*_KEYSTORE_PASSWORD.txt
