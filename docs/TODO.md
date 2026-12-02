@@ -1,23 +1,59 @@
-# 残作業（共通基盤と全アプリの標準構成への移行）
+# 引き継ぎメモ・残作業（2026-12-02 時点）
 
-方針は`AGENTS.md`の「実装（全アプリ共通の標準構成）」、経緯は`DECISIONS.md`の2026-12-02。作業途中のものはアプリのブランチで進め、ブランチの検証ビルドが通ってからmainへ。
+新しいチャット・別のAIはこのファイルから再開する。まず`AGENTS.md`（共通ルール）と`docs/BUILD.md`（ビルドの仕組み・ローカルでのビルド手順）を読む。
 
-## アプリの移行
-- [x] LinkAutoDL 0.4.0：標準構成・共通部品・Dependabot・表示モード設定の廃止（2026-12-02）
-- [x] G widget+ 2.4.0（第1段）：共通部品・OkHttp・kotlinx.serialization・最新ライブラリ・R8・Dependabot（2026-12-02）
-- [x] G widget+ 2.5.0（第2段）：設定をRoom・DataStoreへ、Hilt、描き直しと取得をコルーチンへ（2026-12-02）
-- [ ] G widget+（残り）：Glance化の検証、`object`のクラス化、自動更新の予約情報をDataStoreへ（g-widget の `docs/TODO.md`）
-- [x] File 1.5.1（第1段）：Kotlin 2.4.21・最新ライブラリ・共通部品・停止の記録・Dependabot、独自のビルド検査を廃止（2026-12-02）
-- [ ] File（第2段）：Composeで書き直し（file の `docs/TODO.md` の順）
-- [ ] Voice Memory：Composeで書き直し（録音データとDBの引き継ぎに注意）
-- [ ] Limitless：Composeで書き直し、ウィジェットはGlance
-- [ ] Launcher：Composeで書き直し（最後。他社ウィジェットの表示は旧方式の部品を埋め込む）
+## 何をしているか
+オーナーの指示（2026-12-02）：「外部ライブラリは使ってよい。独自ルールは極力廃止し、手間やリスクよりあるべき姿を優先」「全アプリをComposeで書き直す」「リポジトリは統合せずアプリごとに分ける」「LINE通知はやらない」「テーマ設定は持たず端末に合わせる」。
+この計画（下の残作業）への着手のGOは受けている。各アプリ1本ずつ、作業用ブランチで進め、ブランチの検証ビルドが通ってからmainへ早送りで反映する（mainへのPushで正式版が公開される）。
 
-各アプリで行うこと：共通ワークフローの参照を最新に（`branches: ['**', '!dependabot/**']`、`id-token: write`）、`.github/dependabot.yml`と`dependencies.yml`、共通部品（`AppTheme`・`CrashLog`・`CrashLogSection`）、資料の基本セット、テーマ設定があれば廃止。
+標準構成（`AGENTS.md`の「実装」）：Compose + Material 3、単一Activity + Navigation Compose、ViewModel + StateFlow、Hilt、コルーチン、DataStore（設定）、Room（構造のあるデータ）、kotlinx.serialization、OkHttp、Coil、WorkManager、Glance（自作ウィジェット）、共通部品ライブラリ`app.simple:core`。
+
+## 進み具合
+
+| アプリ | 最新版 | 状態 | 共通ワークフローの参照 |
+|---|---|---|---|
+| LinkAutoDL | 0.4.0 | 標準構成に移行済み | ac8b802 |
+| G widget+ | 2.5.0 | 移行済み（Room・DataStore・Hilt・コルーチン）。残りは下 | 8cd0c66 |
+| File | 1.5.1 | 第1段のみ（最新ライブラリ・停止の記録）。画面はまだViews | 1dae32d |
+| Voice Memory | 2.3.0 | 未着手 | 69e3d4a（旧） |
+| Limitless | 4.0.1 | 未着手 | 69e3d4a（旧） |
+| Launcher | 4.4.1 | 未着手 | 69e3d4a（旧） |
+
+共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
+
+## 残作業（この順に）
+
+### 1. File：Composeで書き直し（第2段）
+手順は file リポジトリの`docs/TODO.md`。画面は3つ（ファイル一覧`MainActivity` 1,687行、ビューアー`ViewerActivity` 1,607行、PDF編集`PdfEditorActivity` 1,265行）。Hilt・ViewModel・Navigation・DataStore（`PdfEditorPrefs`など）の土台から入り、一覧→ビューアー→PDF編集の順。手作りの部品（`ZoomImageView`、`PdfContinuousView`、`PdfEditorCanvas`）はまず`AndroidView`で埋め込む。外から開かれる入口（共有・「開く」・別名`PdfViewerActivity`）の互換を保つ。3画面そろってから公開。
+- 旧アプリID `io.github.takahiroo8.file` の版（1.4.7）がReleasesから消えたら、ビルド定義の`retired-application-ids`を削除する（あと1回公開すれば消える）。
+
+### 2. Voice Memory：Composeで書き直し
+録音・文字起こし・要約を端末内で行う（約9,400行）。録音データとSQLiteのDBの引き継ぎが最重要（原音を上書きしない、DBは追加型で移行、旧録音と訂正前の全文を保持）。DBはRoomへ移すが、既存の表をそのまま読めるように移行を書く。利用者との約束（外部送信なし・録音中の通知など）は`AGENTS.md`と`docs/SPEC.md`。ビルドは2通り（`build.yml`と、開発環境でビルドしたAPKを署名する`sign-local.yml`）。
+
+### 3. Limitless：Composeで書き直し
+AIサービス・通信量などの利用枠をウィジェットに出す（約7,500行、テスト60本）。ウィジェットはGlance＋共通部品`core-widget`の`WidgetText`。認証情報は端末内で暗号化、未取得と0を区別、異なる利用枠を合算しない。署名は`signing-mode: env`。
+
+### 4. Launcher：Composeで書き直し（最後）
+ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。「外部ライブラリを使わない」ルールはオーナー指示で廃止済み。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。停止の記録と安全モードは共通部品の`CrashLog`へ置き換える。注意事項は launcher の`AGENTS.md`。
+
+### 5. G widget+ の残り（急がない）
+g-widget の`docs/TODO.md`：Glance化の検証（ADR-0039の画像方式を保てるか確かめてから）、`Store`・`Cache`・`Net`などの`object`をHiltで受け渡すクラスに、自動更新の予約情報をDataStoreへ。
+
+### 各アプリの移行で毎回やること
+- `.github/workflows/build.yml`：トリガーを`branches: ['**', '!dependabot/**']`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）
+- `.github/dependabot.yml`と`.github/workflows/dependencies.yml`（`templates/`から）
+- Kotlinの版はComposeのプラグイン2.4.21で決める。compileSdkは37.2（Compose BOM 2026.11のため）
+- 共通部品：`CrashLog.install`、`AppTheme`、設定画面に`CrashLogSection`。アプリ内のテーマ設定は廃止
+- 配布版はR8で縮小。lintと単体テストが通ること（ローカルで`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`）
+- 資料の基本セット（`AGENTS.md`の「資料の基本セット」）にそろえ、`DEVLOG.md`に記録。この表も更新する
+
+## 作業環境の注意（Claude のクラウド環境）
+- リポジトリは`add_repo`（書き込みが要るときは`access: push`）で追加し、`git clone --depth 1`。Pushは`git -c push.negotiate=true push`
+- この環境からは**ブランチの削除ができない**（gitもAPIも拒否される）。使い終わったブランチはオーナーに削除を頼む
+- `gh api`でActionsの実行結果・Releasesは読める。ブランチの検証ビルドの結果も同じく確認できる
+- ローカルビルド：`docs/BUILD.md`の「ローカルでのビルド」。Gradle 9.9.x と Android SDK 37.2 を入れ、Maven Centralの429はGoogleのミラーで回避、`LC_ALL=C.UTF-8`、メモリ不足なら`--no-daemon --max-workers=2`
+- 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- 使い終わったブランチの削除（この開発環境からは削除できない）：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`、android-tools `codex/shared-widget-style`、link-auto-dl `standard`、g-widget `standard`、file `standard`
-
-## 保留
-- 署名方式の統一（File・Voice Memoryの1-Secret方式を従来方式へ）：鍵を開くパスワードがSecretから導出されていて、オーナーが元のSecretの値を持っていないと移せない。持っていれば移行できる
-- Fileのビルド設定の`retired-application-ids`：旧IDの版がReleasesから消えたら削除
+- 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`、g-widget `standard`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
+- （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
