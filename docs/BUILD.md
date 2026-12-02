@@ -58,9 +58,11 @@ defaultConfig {
 maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
 
 // app/build.gradle.kts
-implementation("app.simple:core:1.0.0")
-implementation("app.simple:core-widget:1.0.0") // 自作ウィジェットがあるアプリだけ
+implementation("app.simple:core:1.1.0")
+implementation("app.simple:core-widget:1.1.0") // 自作ウィジェットがあるアプリだけ
 ```
+
+Compose BOM 2026.11以降は`compileSdk { version = release(37) { minorApiLevel = 2 } }`（37.2）が必要。
 
 `Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。
 
