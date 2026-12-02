@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
-    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@4b07328aca988a7e80016783f0119347f5e29e13
+    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@0e8de2da6a3d2256caaed7374287428338fc2792
     with:
       app-name: APP_NAME
       application-id: APP_APPLICATION_ID
