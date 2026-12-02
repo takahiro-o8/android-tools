@@ -5,7 +5,8 @@
 ## アプリの移行
 - [x] LinkAutoDL 0.4.0：標準構成・共通部品・Dependabot・表示モード設定の廃止（2026-12-02）
 - [x] G widget+ 2.4.0（第1段）：共通部品・OkHttp・kotlinx.serialization・最新ライブラリ・R8・Dependabot（2026-12-02）
-- [ ] G widget+（第2段）：Hilt、設定をRoom・DataStoreへ、描き直しをコルーチンへ、Glanceの検討（g-widget の `docs/TODO.md`）
+- [x] G widget+ 2.5.0（第2段）：設定をRoom・DataStoreへ、Hilt、描き直しと取得をコルーチンへ（2026-12-02）
+- [ ] G widget+（残り）：Glance化の検証、`object`のクラス化、自動更新の予約情報をDataStoreへ（g-widget の `docs/TODO.md`）
 - [ ] File：Composeで書き直し
 - [ ] Voice Memory：Composeで書き直し（録音データとDBの引き継ぎに注意）
 - [ ] Limitless：Composeで書き直し、ウィジェットはGlance
