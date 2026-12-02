@@ -24,7 +24,7 @@
 ## 残作業（この順に）
 
 ### 1. Limitless：Composeで書き直し（第2段）
-AIサービス・通信量などの利用枠をウィジェットに出す（約7,500行、テスト60本）。第1段（4.1.0）は済み。残りと一時的に外したテスト6件は limitless の`docs/TODO.md`。第2段＝画面のCompose化、第3段＝ウィジェットのGlance化。ウィジェットはGlance＋共通部品`core-widget`の`WidgetText`。認証情報は端末内で暗号化、未取得と0を区別、異なる利用枠を合算しない。署名は4.1.0から共通の`keystore.properties`方式（鍵・Secretは従来どおり）。
+AIサービス・通信量などの利用枠をウィジェットに出す（約7,500行、テスト60本）。第1段（4.1.0）は済み。残りと一時的に外したテスト6件は limitless の`docs/TODO.md`。第2段＝画面のCompose化、第3段＝ウィジェットのGlance化（オーナーのGOあり「第二段実施。完了後に3弾実施」）。進め方の具体案（行き先・残す入口・DataStoreへ移す設定と移さない設定・テストの置き換え）は limitless の`docs/TODO.md`に書いてある。ウィジェットはGlance＋共通部品`core-widget`の`WidgetText`。認証情報は端末内で暗号化、未取得と0を区別、異なる利用枠を合算しない。署名は4.1.0から共通の`keystore.properties`方式（鍵・Secretは従来どおり）。
 
 ### 2. Launcher：Composeで書き直し
 ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。「外部ライブラリを使わない」ルールはオーナー指示で廃止済み。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。停止の記録と安全モードは共通部品の`CrashLog`へ置き換える。注意事項は launcher の`AGENTS.md`。
