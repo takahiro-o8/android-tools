@@ -46,4 +46,4 @@
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
+- File・Voice Memoryの署名方式統一：旧Secretの元の値は手元になく、オーナーは再インストールを了承済み。Voice Memoryの暗号化バックアップも取得済みとの報告。独立した新しいPKCS12鍵をアプリごとに生成し、Base64とパスワードをActions Secretsに登録する。本人が新Secretの登録と公開証明書SHA-256の通知を行った後、各ワークフロー（Voice Memoryのローカル署名も含む）・証明書固定値・共通テンプレート・文書を更新し、検証ビルドを通して公開する。新APK公開前は旧Secret・旧鍵・既存APKを消さない。
