@@ -13,15 +13,17 @@
 | アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
 |---|---|---|---|---|
 | G widget+ | 2.5.1 | — | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
-| File | 1.6.1 | `signing-unification` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| File | 1.6.2 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | `signing-unification` | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
-| Launcher | 4.9.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0）済み。第3段：試作のホーム（4.7.0追加、4.7.1で設定の「試作のホームを使う」で切り替え、4.8.0で長押しの移動・削除・フォルダ作成・アプリのメニュー、4.9.0でウィジェット操作：サイズ変更の枠・透過・一覧から置く・スタック/混在フォルダ・アプリからの「ホーム画面に追加」・掃除）。続きは第3段の4（フォルダの中の並べ替えと名前・アニメーション・初回起動・回転）（launcher の docs/TODO.md） | 0448237 |
+| Launcher | 4.9.0 | `compose-home` | 第1段（4.5.0）・第2段（4.6.0）済み。第3段：試作のホーム（4.7.0追加、4.7.1で設定の「試作のホームを使う」で切り替え、4.8.0で長押しの移動・削除・フォルダ作成・アプリのメニュー、4.9.0でウィジェット操作：サイズ変更の枠・透過・一覧から置く・スタック/混在フォルダ・アプリからの「ホーム画面に追加」・掃除）。**作業中（2026-12-02夜〜）：完成（第3段の4・第3段の5の旧ホーム削除・第4段のDataStore）、ブランチ`compose-home`、5.0.0予定**（launcher の docs/TODO.md、オーナー「削除まで全部進める」） | 0448237 |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
-## 作業中（2026-12-03）
-- A（署名方式統一）：共通基盤の `signing-unification` ブランチで新規アプリ用のSecrets方式テンプレートと鍵生成手順を整備する。新規鍵生成スクリプト、Secrets方式テンプレート、共通Actionの一本化、回帰テストをブランチに実装。[共通テスト成功](https://github.com/takahiro-o8/android-tools/actions/runs/46966694167)。旧方式のスクリプト・旧鍵の削除は両アプリの新署名APK公開後。現在の公開版を使用している他アプリの固定参照には触れない。main側の追加のTODO更新を取り込んでから反映する。
+## A→C→Fの着手記録（2026-12-03）
+- A：File・Voice Memory・android-toolsの作業ブランチは `signing-unification`。共通ActionのSecrets専用化・新規鍵生成・テンプレート・回帰テストを実装し、[共通テスト](https://github.com/takahiro-o8/android-tools/actions/runs/46966694167) 成功。FileとVoice Memoryの通常署名およびVoice Memoryのローカル署名を変更済み。
+- Fileの[新署名検証](https://github.com/takahiro-o8/file/actions/runs/46965573337) は成功、署名済みのブランチAPK生成済み。検証済みコード `1fd64bf` をmainへ早送りし、[正式ビルド 46967556188](https://github.com/takahiro-o8/file/actions/runs/46967556188) 成功、[1.6.2](https://github.com/takahiro-o8/file/releases/tag/v1.6.2) 公開済み。旧署名ファイルは現行ツリーから削除、記録もmainに反映（`3004dc3`）。旧Secret `FILE_SIGNING_PASSWORD` はオーナーが削除可能。Voice Memoryの[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46966202254) は新鍵証明書の照合後、既存テスト未検出で停止。JUnitラッパーとテスト依存を追加し[再検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46967169360) はJUnit実行成功、マイク権限のlintで失敗。録音入力の生成直前に権限確認を追加（`bbd7662`）、[再検証46968750723](https://github.com/takahiro-o8/voice-memory/actions/runs/46968750723) 実行中。検査は無効化しない。
+- 再開：上記CIの結果・最新ブランチを確認し、失敗は修正。共通基盤の作業ブランチにはmainの後続文書変更を取り込み済み。各アプリは既存の共通ワークフローのBase64対応で新署名を先に検証・公開する。共通の旧署名方式削除は両アプリの新署名APK公開後に行い、C/Fのビルド時に新しい共通ワークフローを参照して検証する。新APK公開後に旧署名関連ファイル・設定・Secretsを整理。C（Fileの残改善）、F（Voice Memory全面標準化）はAの完了後に着手する。
 
 ## 残作業（この順に）
 
@@ -49,4 +51,4 @@
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- File・Voice Memoryの署名方式統一：旧Secretの元の値は手元になく、オーナーは再インストールを了承済み。Voice Memoryの暗号化バックアップも取得済みとの報告。独立した新しいPKCS12鍵をアプリごとに生成し、Base64とパスワードをActions Secretsに登録する。本人は新Secret4件を登録済み（2026-12-03のGO）。作業順はA（署名統一）→C（File残改善）→F（Voice Memory標準化）。File・Voice Memory・共通基盤の `signing-unification` で着手。各ワークフロー（Voice Memoryのローカル署名も含む）・証明書固定値・共通テンプレート・文書を更新し、検証ビルドを通して公開する。新APK公開前は旧Secret・旧鍵・既存APKを消さない。
+- File・Voice Memoryの署名方式統一：旧Secretの元の値は手元になく、オーナーは再インストールを了承済み。Voice Memoryの暗号化バックアップも取得済みとの報告。独立した新しいPKCS12鍵をアプリごとに生成し、Base64とパスワードをActions Secretsに登録する。本人は新Secret4件を登録済み（2026-12-03のGO）。作業順はA（署名統一）→C（File残改善）→F（Voice Memory標準化）。File・Voice Memory・共通基盤の `signing-unification` で着手（アプリごとに独立した署名検証）。各ワークフロー（Voice Memoryのローカル署名も含む）・証明書固定値・共通テンプレート・文書を更新し、検証ビルドを通して公開する。新APK公開前は旧Secret・旧鍵・既存APKを消さない。
