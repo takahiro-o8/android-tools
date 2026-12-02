@@ -16,27 +16,24 @@
 | G widget+ | 2.5.0 | 移行済み（Room・DataStore・Hilt・コルーチン）。残りは下 | 8cd0c66 |
 | File | 1.6.0 | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | 未着手 | 69e3d4a（旧） |
-| Limitless | 4.2.0 | 第2段まで（画面をCompose・単一Activity・Hilt・DataStore・コルーチン）。ウィジェットとその編集部品はRemoteViews・Views（第3段でGlance） | a5479e1 |
+| Limitless | 4.3.0 | 移行済み（画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン）。ウィジェットの並びの編集部品だけViews（Compose化は limitless の TODO） | a5479e1 |
 | Launcher | 4.4.1 | 未着手 | 69e3d4a（旧） |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
 ## 残作業（この順に）
 
-### 1. Limitless：ウィジェットをGlanceで書き直し（第3段）
-AIサービス・通信量などの利用枠をウィジェットに出す。第1段（4.1.0）・第2段（4.2.0、画面のCompose化）は済み。第3段のGOあり（「第二段実施。完了後に3弾実施」）。進め方と残したもの（`traffic`・`widget_selection`のDataStore移行、ウィジェット編集部品のCompose化、一時的に外したテスト3件）は limitless の`docs/TODO.md`。受け手のクラス名は変えない。未取得と0を区別、異なる利用枠を合算しない。
-
-### 2. Launcher：Composeで書き直し
+### 1. Launcher：Composeで書き直し
 ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。「外部ライブラリを使わない」ルールはオーナー指示で廃止済み。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。停止の記録と安全モードは共通部品の`CrashLog`へ置き換える。注意事項は launcher の`AGENTS.md`。
 
-### 3. G widget+ の残り（急がない）
+### 2. G widget+ の残り（急がない）
 g-widget の`docs/TODO.md`：Glance化の検証（ADR-0039の画像方式を保てるか確かめてから）、`Store`・`Cache`・`Net`などの`object`をHiltで受け渡すクラスに、自動更新の予約情報をDataStoreへ。
 
-### 4. Voice Memory：Composeで書き直し（オーナー指示で最後）
+### 3. Voice Memory：Composeで書き直し（オーナー指示で最後）
 録音・文字起こし・要約を端末内で行う（約9,400行）。録音データとSQLiteのDBの引き継ぎが最重要（原音を上書きしない、DBは追加型で移行、旧録音と訂正前の全文を保持）。DBはRoomへ移すが、既存の表をそのまま読めるように移行を書く。利用者との約束（外部送信なし・録音中の通知など）は`AGENTS.md`と`docs/SPEC.md`。ビルドは2通り（`build.yml`と、開発環境でビルドしたAPKを署名する`sign-local.yml`）。
 
 ### 各アプリの移行で毎回やること
-- File 1.6.0 の進め方が手本：外から開かれる入口は`activity-alias`で名前を保つ、SharedPreferencesは`SharedPreferencesMigration`で同じキーのままDataStoreへ、画面を直接触るRobolectricテストはViewModelのテストへ置き換え（`SavedStateHandle(route = …)`は`navigation-testing`）、手作りのビューはまず`AndroidView`
+- File 1.6.0・Limitless 4.2.0/4.3.0 の進め方が手本（ウィジェットのGlance化はLimitlessの`docs/DECISIONS.md`。Glanceは入れ子10段まで）：外から開かれる入口は`activity-alias`で名前を保つ、SharedPreferencesは`SharedPreferencesMigration`で同じキーのままDataStoreへ、画面を直接触るRobolectricテストはViewModelのテストへ置き換え（`SavedStateHandle(route = …)`は`navigation-testing`）、手作りのビューはまず`AndroidView`
 - `.github/workflows/build.yml`：トリガーを`branches: ['**', '!dependabot/**']`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）
 - `.github/dependabot.yml`と`.github/workflows/dependencies.yml`（`templates/`から）
 - Kotlinの版はComposeのプラグイン2.4.21で決める。compileSdkは37.2（Compose BOM 2026.11のため）
@@ -52,5 +49,5 @@ g-widget の`docs/TODO.md`：Glance化の検証（ADR-0039の画像方式を保�
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
-- 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`・`standard1`・`compose`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`・`compose`、g-widget `standard`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
+- 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`・`standard1`・`compose`・`glance`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`・`compose`、g-widget `standard`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
 - （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
