@@ -22,8 +22,8 @@
 
 ## A→C→Fの着手記録（2026-12-03）
 - A：File・Voice Memory・android-toolsの作業ブランチは `signing-unification`。共通ActionのSecrets専用化・新規鍵生成・テンプレート・回帰テストを実装し、[共通テスト](https://github.com/takahiro-o8/android-tools/actions/runs/46966694167) 成功。FileとVoice Memoryの通常署名およびVoice Memoryのローカル署名を変更済み。
-- Fileの[新署名検証](https://github.com/takahiro-o8/file/actions/runs/46965573337) は確認時点で実行中。Voice Memoryの[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46966202254) は新鍵証明書の照合後、既存テスト未検出で停止。JUnitラッパーとテスト依存を追加し[再検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46967169360) 実行中。検査は無効化しない。
-- 再開：上記CIの結果・最新ブランチを確認し、失敗は修正。共通基盤の作業ブランチはmainの後続文書変更を取り込む。新しい共通ワークフローを参照する検証ビルドを通した後、mainへ反映しReleaseを検証。新APK公開後に旧署名関連ファイル・設定・Secretsを整理。C（Fileの残改善）、F（Voice Memory全面標準化）はAの完了後に着手する。
+- Fileの[新署名検証](https://github.com/takahiro-o8/file/actions/runs/46965573337) は成功、署名済みのブランチAPK生成済み。検証済みコード `1fd64bf` をmainへ早送りし、[正式ビルド 46967556188](https://github.com/takahiro-o8/file/actions/runs/46967556188) 起動（確認時点で実行中、正式公開未確認）。Fileのブランチには追加のMarkdown記録があるため公開後に早送りして整合させる。Voice Memoryの[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46966202254) は新鍵証明書の照合後、既存テスト未検出で停止。JUnitラッパーとテスト依存を追加し[再検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46967169360) 実行中。検査は無効化しない。
+- 再開：上記CIの結果・最新ブランチを確認し、失敗は修正。共通基盤の作業ブランチはmainの後続文書変更を取り込む。各アプリは既存の共通ワークフローのBase64対応で新署名を先に検証・公開する。共通の旧署名方式削除は両アプリの新署名APK公開後に行い、C/Fのビルド時に新しい共通ワークフローを参照して検証する。新APK公開後に旧署名関連ファイル・設定・Secretsを整理。C（Fileの残改善）、F（Voice Memory全面標準化）はAの完了後に着手する。
 
 ## 残作業（この順に）
 
