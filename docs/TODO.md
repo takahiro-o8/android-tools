@@ -17,14 +17,14 @@
 | File | 1.6.0 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
-| Launcher | 4.4.1 | `compose` | 作業中（2026-12-02 着手。段の分け方は launcher の docs/TODO.md） | 69e3d4a（旧） |
+| Launcher | 4.6.0 | `compose-home` | 第1段（4.5.0：ビルド構成・共通部品の停止の記録・Hilt）・第2段（4.6.0：設定まわりの画面をCompose）済み。第3段（ホーム本体）は試作ホームを別のHOMEの入口として並べて入れる（launcher ADR-0059） | 0448237 |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
 ## 残作業（この順に）
 
-### 1. Launcher：Composeで書き直し
-ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。「外部ライブラリを使わない」ルールはオーナー指示で廃止済み。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。停止の記録と安全モードは共通部品の`CrashLog`へ置き換える。注意事項は launcher の`AGENTS.md`。
+### 1. Launcher：Composeで書き直し（作業中、ブランチ`compose-home`）
+ホームアプリ（約11,400行）。落ちると電話が使えないので最も慎重に。段の分け方・進み具合は launcher の`docs/TODO.md`、判断は ADR-0058・0059。第1段（4.5.0）・第2段（4.6.0）は済み。残りはホーム本体（第3段、試作ホームを並べて入れてオーナーが切り替えて確認）と設定のDataStore化（第4段）。他社ウィジェットの表示（`AppWidgetHostView`）は`AndroidView`で埋め込む。
 
 ### 2. G widget+ の残り（急がない）
 `Store`・`Cache`・`Net`などの状態や入出力を持つ`object`を、Hiltで受け渡すクラスに（呼び出しは約300か所。進め方は g-widget の`docs/TODO.md`）。Glance化は検証の結果見送り（ADR-0042：値表示のライト用・ダーク用の画像の組をGlanceで渡せない）。自動更新の記録のDataStore化は2.5.1で済み。
@@ -47,4 +47,5 @@
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
 
 ## オーナーにお願いすること
+- Launcher：ブランチ`compose`の削除（第1・2段の作業跡。mainに反映済み）。4.5.0・4.6.0の実機確認（設定画面・壁紙・個別設定・標識の一覧）
 - （任意）File・Voice Memory の署名を標準の方式へそろえる場合：最初に登録したSecret（`FILE_SIGNING_PASSWORD`・`VOICE_MEMORY_SIGNING_PASSWORD`）の値が必要。無ければ今の方式のまま
