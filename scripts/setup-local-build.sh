@@ -14,7 +14,7 @@ if [ ! -d sdk/platforms/android-37.2 ]; then
   curl -sSL -o clt.zip https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip
   mkdir -p sdk/cmdline-tools && unzip -q clt.zip -d sdk/cmdline-tools && rm clt.zip
   mv sdk/cmdline-tools/cmdline-tools sdk/cmdline-tools/latest
-  yes | sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ENV_DIR/sdk" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" >/dev/null
+  { yes || true; } | sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ENV_DIR/sdk" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" >/dev/null
 fi
 # Maven Central が429を返す環境のため、Googleのミラーを先に使う（リポジトリには入れない）。
 mkdir -p ~/.gradle/init.d
