@@ -25,7 +25,7 @@
 - Fileの[新署名検証](https://github.com/takahiro-o8/file/actions/runs/46965573337) は成功、署名済みのブランチAPK生成済み。検証済みコード `1fd64bf` をmainへ早送りし、[正式ビルド 46967556188](https://github.com/takahiro-o8/file/actions/runs/46967556188) 成功、[1.6.2](https://github.com/takahiro-o8/file/releases/tag/v1.6.2) 公開済み。旧署名ファイルは現行ツリーから削除、記録もmainに反映（`3004dc3`）。旧Secret `FILE_SIGNING_PASSWORD` はオーナーが削除済み（本人報告）。Fileの `signing-unification` で新しい共通Action（`0e8de2d`）を参照する追加の[検証ビルド46969307861](https://github.com/takahiro-o8/file/actions/runs/46969307861)を起動、確認時点で実行中。Voice Memoryの[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46966202254) は新鍵証明書の照合後、既存テスト未検出で停止。JUnitラッパーとテスト依存を追加し[再検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46967169360) はJUnit実行成功、マイク権限のlintで失敗。録音入力の生成直前に権限確認を追加（`bbd7662`）、[再検証46968750723](https://github.com/takahiro-o8/voice-memory/actions/runs/46968750723) 実行中。検査は無効化しない。
 - 再開：上記CIの結果・最新ブランチを確認し、失敗は修正。共通基盤の作業ブランチにはmainの後続文書変更を取り込み済み（`0e8de2d`）。各アプリは既存の共通ワークフローのBase64対応で新署名を先に検証・公開する。共通の旧署名方式削除は両アプリの新署名APK公開後に行い、C/Fのビルド時に新しい共通ワークフローを参照して検証する。新APK公開後に旧署名関連ファイル・設定・Secretsを整理。C（Fileの残改善）、F（Voice Memory全面標準化）はAの完了後に着手する。
 
-## 追加不具合（2026-12-03・修正GO受領・作業中）
+## 追加不具合（2026-12-03・修正GO受領・作業中、`theme-contrast`）
 - Fileでダークモードの文字が読めないとの報告。共通AppThemeはMaterialThemeだけでLocalContentColorを供給せず、Fileの一覧・ビューアー・PDF編集は背景だけ設定している。通常文字・アイコンのonSurface色、強調背景と前景色、半透明SurfaceのcontentColor、検索Spanの対になる文字色を見直す。Launcher設定・Limitlessにも同様の構造がある。共通テーマ修正時はLauncherの壁紙透過を維持する。G widget+はScaffold中心、Voice MemoryはCompose移行時に対策。実機での発生範囲は未特定。詳細はFileの作業ブランチ`signing-unification`のTODO。Fileの修正と共通ライブラリの修正に着手する。
 
 ## 残作業（この順に）
