@@ -17,7 +17,7 @@
 | File | 1.6.0 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
 | Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
-| Launcher | 4.4.1 | — | 未着手 | 69e3d4a（旧） |
+| Launcher | 4.4.1 | `compose` | 作業中（2026-12-02 着手。段の分け方は launcher の docs/TODO.md） | 69e3d4a（旧） |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
