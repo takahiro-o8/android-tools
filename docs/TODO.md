@@ -10,14 +10,14 @@
 
 ## 進み具合
 
-| アプリ | 最新版 | 状態 | 共通ワークフローの参照 |
-|---|---|---|---|
-| LinkAutoDL | 0.4.0 | 標準構成に移行済み | ac8b802 |
-| G widget+ | 2.5.1 | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
-| File | 1.6.0 | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
-| Voice Memory | 2.3.0 | 未着手 | 69e3d4a（旧） |
-| Limitless | 4.4.0 | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
-| Launcher | 4.4.1 | 未着手 | 69e3d4a（旧） |
+| アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
+|---|---|---|---|---|
+| LinkAutoDL | 0.4.0 | — | 標準構成に移行済み | ac8b802 |
+| G widget+ | 2.5.1 | — | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
+| File | 1.6.0 | — | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| Voice Memory | 2.3.0 | — | 未着手 | 69e3d4a（旧） |
+| Limitless | 4.4.0 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
+| Launcher | 4.4.1 | — | 未着手 | 69e3d4a（旧） |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.0（`library/`、`maven`ブランチで公開）。
 
@@ -41,12 +41,11 @@
 - 配布版はR8で縮小。`getIdentifier`など名前で探すリソースは縮小で消えるので`res/raw/keep.xml`で残し、配布版APKで残っているか確かめる（Limitlessで発生）。lintと単体テストが通ること（ローカルで`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`）
 - 資料の基本セット（`AGENTS.md`の「資料の基本セット」）にそろえ、`DEVLOG.md`に記録。この表も更新する
 
-## 作業環境の注意（Claude のクラウド環境）
-- リポジトリは`add_repo`（書き込みが要るときは`access: push`）で追加し、`git clone --depth 1`。Pushは`git -c push.negotiate=true push`
-- この環境からは**ブランチの削除ができない**（gitもAPIも拒否される）。使い終わったブランチはオーナーに削除を頼む
+## 作業環境の注意
 - `gh api`でActionsの実行結果・Releasesは読める。ブランチの検証ビルドの結果も同じく確認できる
 - ローカルビルド：`bash scripts/setup-local-build.sh`（`docs/BUILD.md`の「ローカルでのビルド」）。Gradle 9.9.x と Android SDK 37.2 を入れ、Maven Centralの429はGoogleのミラーで回避、`LC_ALL=C.UTF-8`、メモリ不足なら`--no-daemon --max-workers=2`
 - 最新の安定版の確認は Google Maven と Maven Central の`maven-metadata.xml`を読む
+- Claude のクラウド環境を使う場合：リポジトリは`add_repo`（書き込みが要るときは`access: push`）で追加し、`git clone --depth 1`、Pushは`git -c push.negotiate=true push`。またブランチの削除ができない（gitもAPIも拒否される）ため、使い終わったブランチはオーナーに削除を頼む
 
 ## オーナーにお願いすること
 - 使い終わったブランチの削除：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`・`standard1`・`compose`・`glance`・`editor`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`・`standard`・`compose`、g-widget `standard`・`datastore`、link-auto-dl `standard`、android-tools `codex/shared-widget-style`
