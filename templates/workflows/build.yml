@@ -1,5 +1,5 @@
-# 新規アプリ用：.github/workflows/build.yml にコピーし、APP_NAME・APP_ALIAS・APP_APPLICATION_ID・APP_SECRET を置き換える。
-# 初回だけ Actions → Build APK → Run workflow で initialize_new_key をオンにして鍵を作る（docs/BUILD.md）。
+# 新規アプリ用：APP_NAME・APP_ALIAS・APP_APPLICATION_ID・APP_CERT_SHA256・APP_KEYSTORE_BASE64_SECRET・APP_KEYSTORE_PASSWORD_SECRET を置き換える。
+# 鍵はGit外で作成し、Actions Secretsへ登録してから公開する（docs/BUILD.md）。
 name: Build APK
 on:
   push:
@@ -14,14 +14,8 @@ on:
       - 'gradle.properties'
       - 'gradlew'
       - 'version.properties'
-      - 'signing/**'
       - '.github/workflows/build.yml'
   workflow_dispatch:
-    inputs:
-      initialize_new_key:
-        description: '初回のみ：署名鍵を作成する'
-        type: boolean
-        default: false
 permissions:
   contents: write
   id-token: write
@@ -30,14 +24,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
-    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@ac8b8025c48f143a861b9e76519057ac62323ab4
+    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@4b07328aca988a7e80016783f0119347f5e29e13
     with:
       app-name: APP_NAME
       application-id: APP_APPLICATION_ID
       key-alias: APP_ALIAS
-      keystore-file: signing/app-release.p12
-      expected-certificate-file: signing/app-release-cert.sha256
+      expected-certificate: APP_CERT_SHA256
       timeout-minutes: 60
-      initialize-new-key: ${{ github.event_name == 'workflow_dispatch' && inputs.initialize_new_key == true }}
     secrets:
-      KEYSTORE_PASSWORD: ${{ secrets.APP_SECRET }}
+      KEYSTORE_BASE64: ${{ secrets.APP_KEYSTORE_BASE64_SECRET }}
+      KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD_SECRET }}
