@@ -24,17 +24,9 @@ on:
         type: string
         default: ''
       expected-certificate:
-        description: 署名証明書のSHA-256
+        description: 固定署名証明書のSHA-256
         type: string
-        default: ''
-      expected-certificate-file:
-        description: 証明書SHA-256を書いたファイル（1-Secret方式）
-        type: string
-        default: ''
-      keystore-file:
-        description: 暗号化した鍵ファイル（1-Secret方式）
-        type: string
-        default: ''
+        required: true
       signing-mode:
         description: properties または env
         type: string
@@ -50,13 +42,9 @@ on:
         description: 単体テストとlintに通らないと公開しない
         type: boolean
         default: true
-      initialize-new-key:
-        description: 1-Secret方式の鍵を初回だけ作る（新規アプリのみ）
-        type: boolean
-        default: false
     secrets:
       KEYSTORE_BASE64:
-        required: false
+        required: true
       KEYSTORE_PASSWORD:
         required: true
       KEY_PASSWORD:
@@ -97,22 +85,6 @@ jobs:
           repository: takahiro-o8/android-tools
           ref: ${{ steps.tools.outputs.sha }}
           path: .android-tools
-      - uses: actions/setup-java@v4
-        if: ${{ inputs.initialize-new-key }}
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: 署名鍵を初回だけ作成（明示実行時のみ）
-        if: ${{ inputs.initialize-new-key }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          APP_SIGNING_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          BOOTSTRAP_APPROVED: 'true'
-          SIGNING_ALIAS: ${{ inputs.key-alias }}
-          SIGNING_APP_LABEL: ${{ inputs.app-name }}
-          SIGNING_FILE_PATH: ${{ inputs.keystore-file }}
-          SIGNING_CERT_PATH: ${{ inputs.expected-certificate-file }}
-        run: bash .android-tools/scripts/bootstrap-signing.sh
       - uses: ./.android-tools/actions/build
         with:
           app-name: ${{ inputs.app-name }}
@@ -120,11 +92,9 @@ jobs:
           key-alias: ${{ inputs.key-alias != '' && inputs.key-alias || secrets.KEY_ALIAS }}
           signing-mode: ${{ inputs.signing-mode }}
           keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
-          keystore-file: ${{ inputs.keystore-file }}
           keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
           key-password: ${{ secrets.KEY_PASSWORD }}
           expected-certificate: ${{ inputs.expected-certificate }}
-          expected-certificate-file: ${{ inputs.expected-certificate-file }}
           retired-application-ids: ${{ inputs.retired-application-ids }}
           publish: ${{ github.ref == 'refs/heads/main' }}
           quality-checks: ${{ inputs.quality-checks }}
