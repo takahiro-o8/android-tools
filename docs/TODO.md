@@ -13,21 +13,21 @@
 | アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
 |---|---|---|---|---|
 | G widget+ | 2.5.1 | `theme-contrast` | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 8cd0c66 |
-| File | 1.6.2 | `signing-unification` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
-| Voice Memory | 2.3.1 | `signing-unification` | 新署名公開済み・要約切替修正検証中、全面標準化は未着手 | 4b07328 |
+| File | 1.6.2 | `signing-unification` / `compose-refinements` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| Voice Memory | 2.3.2 | — | 新署名・要約切替修正版公開済み、全面標準化は未着手 | 0e8de2d |
 | Limitless | 4.4.0 | `theme-contrast` | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | a5479e1 |
 | Launcher | 5.0.0 | — | 移行済み（5.0.0で完成：ホーム本体をCompose（旧ホームのビューは削除、入口は`HomeActivity`1つ）、設定をDataStore、Hilt・コルーチン。他社ウィジェットは`AndroidView`、動く壁紙はCanvasのまま）。オーナー指示で試作の実機確認前に置き換え。戻すときは4.9.0のAPK（先に設定ファイルを書き出す）。共通部品1.2.1（ダークモードの文字色）の適用は未 | 0448237 |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.1（`library/`、`maven`ブランチで公開）。
 
 ## A→ダークモード修正→C→Fの着手記録（2026-12-03）
-- A：File 1.6.2（app.simple.file、versionCode 22）、Voice Memory 2.3.1（jp.local.voicememorylab、versionCode 100027）の新固定署名による正式APK公開・CI成功。File旧鍵をmainから削除（3004dc3）、旧Secret FILE_SIGNING_PASSWORDはオーナー削除済み。Voice Memory旧鍵は作業ブランチから削除済み、正式版の旧Secretはオーナーが削除可能。Git履歴は維持。
+- A：File 1.6.2（app.simple.file、versionCode 22）、Voice Memory 2.3.1（jp.local.voicememorylab、versionCode 100027）の新固定署名による正式APK公開・CI成功。File旧鍵をmainから削除（3004dc3）、旧Secret FILE_SIGNING_PASSWORDはオーナー削除済み。Voice Memory旧鍵はmainから削除済み、正式版の旧Secretはオーナーが削除可能。Git履歴は維持。
 - 共通基盤のSecrets専用ワークフロー・新規鍵生成・テンプレート・回帰テストをmainへ反映（113faf3）。Fileの[新共通ワークフロー検証](https://github.com/takahiro-o8/file/actions/runs/46969307861)成功。Voice Memoryは同じ固定参照に変更し再検証する。旧bootstrap/導出スクリプトの現行参照がないことを確認し、`signing-cleanup`で削除、[回帰テスト46975602078](https://github.com/takahiro-o8/android-tools/actions/runs/46975602078)成功後mainへ反映（db6bc94）。過去の固定SHAとGit履歴は維持。
-- C・Fは未着手。ダークモード修正版の公開を先行し、Voice Memoryの要約切替不具合は独立した修正として優先対応する。全作業の最新CI・ブランチを再確認してからmainへの反映を行う。Launcherは別の開発者のcompose-home作業中のため、テーマ参照更新を含め同時に編集しない。
+- Cは `compose-refinements` で着手（先行のダークモード公開と分離）、FはC完了後。ダークモード修正版の公開を先行し、Voice Memoryの要約切替不具合は独立した修正として優先対応する。全作業の最新CI・ブランチを再確認してからmainへの反映を行う。Launcherは別の開発者のcompose-home作業中のため、テーマ参照更新を含め同時に編集しない。
 
 ## 追加不具合（2026-12-03・修正GO受領、作業中）
-- File・共通基盤のダークモード：共通AppThemeの既定LocalContentColorを修正し、共通部品1.2.1をmain/mavenに公開（[CI](https://github.com/takahiro-o8/android-tools/actions/runs/46972562584)成功）。Launcherの壁紙透過は保持。Fileの一覧・ビューアー・PDF編集の個別配色・検索強調・回帰テストを実装（46b6350）、1.2.1を適用（71d3816）、[最新検証CI](https://github.com/takahiro-o8/file/actions/runs/46972914204)を確認（個別修正のCI46972380758は成功）。成功後mainへ反映して正式公開。Limitless・G widget+は作業競合なし、`theme-contrast`で共通部品1.2.1と共通署名ワークフロー（0e8de2d）を適用済み。[Limitless検証](https://github.com/takahiro-o8/limitless/actions/runs/46975339354)・[G widget+検証](https://github.com/takahiro-o8/g-widget/actions/runs/46975366854)が成功後mainへ反映。Launcherは`compose-datastore`作業中なので変更しない。
-- Voice Memory：端末内モデルを指定してもAPIキーが残っている限りGeminiに固定される問題を修正。要約方式の明示設定、端末内指定再要約予約を優先、切替時のキュー再開、要約送信直前のモード確認、テストを実装（b92c2f4）。[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46971884669)は2.3.1の並行公開とversionCodeが競合して停止。新共通署名ワークフローを固定参照した3bc5c5fで[再検証46973209200](https://github.com/takahiro-o8/voice-memory/actions/runs/46973209200)成功、mainへ早送り済み。[正式CI46975039697](https://github.com/takahiro-o8/voice-memory/actions/runs/46975039697)で2.3.2を公開中（検証済みversionCode 100028）。正式Release実体の確認が残る。原音・文字・要約は保持。正式修正版公開までは旧アプリを残し、必要に応じて最新.vmemバックアップを取り直す。
+- File・共通基盤のダークモード：共通AppThemeの既定LocalContentColorを修正し、共通部品1.2.1をmain/mavenに公開（[CI](https://github.com/takahiro-o8/android-tools/actions/runs/46972562584)成功）。Launcherの壁紙透過は保持。Fileの一覧・ビューアー・PDF編集の個別配色・検索強調・回帰テストを実装（46b6350）、1.2.1を適用（71d3816）、[最新検証CI](https://github.com/takahiro-o8/file/actions/runs/46972914204)成功、main反映済み。文書コミットのskip ciで公開未起動のため、旧IDの設定削除とテスト変更時のCI起動を追加したbc45e80の[検証CI](https://github.com/takahiro-o8/file/actions/runs/46976631054)後、mainへ早送りして公開する。Limitless・G widget+は作業競合なし、`theme-contrast`で共通部品1.2.1と共通署名ワークフロー（0e8de2d）を適用済み。[Limitless検証](https://github.com/takahiro-o8/limitless/actions/runs/46975339354)・[G widget+検証](https://github.com/takahiro-o8/g-widget/actions/runs/46975366854)が成功後mainへ反映。Launcherは`compose-datastore`作業中なので変更しない。
+- Voice Memory：端末内モデルを指定してもAPIキーが残っている限りGeminiに固定される問題を修正。要約方式の明示設定、端末内指定再要約予約を優先、切替時のキュー再開、要約送信直前のモード確認、テストを実装（b92c2f4）。[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46971884669)は2.3.1の並行公開とversionCodeが競合して停止。新共通署名ワークフローを固定参照した3bc5c5fで[再検証46973209200](https://github.com/takahiro-o8/voice-memory/actions/runs/46973209200)成功、mainへ早送り済み。[正式CI46975039697](https://github.com/takahiro-o8/voice-memory/actions/runs/46975039697)で2.3.2を公開中（検証済みversionCode 100028）。正式CI成功、[2.3.2公開](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2)・APK実体確認済み。原音・文字・要約は保持。正式修正版公開までは旧アプリを残し、必要に応じて最新.vmemバックアップを取り直す。
 
 ## 残作業（この順に）
 
