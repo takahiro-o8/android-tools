@@ -1,0 +1,27 @@
+name: 共通スクリプトの検証
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'scripts/**'
+      - 'actions/build/**'
+      - '.github/workflows/verify-scripts.yml'
+      - '.github/workflows/android-app.yml'
+      - 'templates/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: 単体テストとシェル構文検査
+        run: |
+          python3 -m unittest discover -s scripts/tests
+          bash -n actions/build/build.sh
