@@ -11,54 +11,15 @@ test -n "${KEYSTORE_PASSWORD:-}" || {
 }
 ks="${RUNNER_TEMP}/production-keystore"
 trap 'rm -f "$ks" keystore.properties "$RUNNER_TEMP/signing.der"; rm -rf "$RUNNER_TEMP/release-signer-reference"' EXIT
-if [ -n "${KEYSTORE_FILE_PATH:-}" ]; then
-  test -s "$KEYSTORE_FILE_PATH" || { echo "::error::Pinned signing keystore is missing"; exit 1; }
-  cp "$KEYSTORE_FILE_PATH" "$ks"
-  # Password-file mode is reserved for keys created by bootstrap-signing.sh.
-  # Match its Unicode-safe PBKDF2 derivation; existing Base64 keystores are untouched.
-  KEYSTORE_PASSWORD="$(python3 .android-tools/scripts/derive-signing-password.py KEYSTORE_PASSWORD)"
-  export KEYSTORE_PASSWORD
-else
-  test -n "${KEYSTORE_BASE64:-}" || { echo "::error::Production signing key is missing"; exit 1; }
-  printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ks"
-fi
+test -n "${KEYSTORE_BASE64:-}" || { echo "::error::Production signing key is missing"; exit 1; }
+[[ "${EXPECTED_CERT:-}" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "::error::Pinned signing certificate is missing or invalid"; exit 1; }
+printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ks"
+unset KEYSTORE_BASE64
 keytool -list -keystore "$ks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
 keytool -exportcert -keystore "$ks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" -file "$RUNNER_TEMP/signing.der" >/dev/null
 approved=$(sha256sum "$RUNNER_TEMP/signing.der" | cut -d' ' -f1)
-if [ -n "${EXPECTED_CERT_FILE:-}" ]; then
-  test -s "$EXPECTED_CERT_FILE" || { echo "::error::Pinned signing certificate digest is missing"; exit 1; }
-  EXPECTED_CERT=$(tr -d '[:space:]:' < "$EXPECTED_CERT_FILE")
-fi
-if [ -n "${EXPECTED_CERT:-}" ] && [ "${approved,,}" != "${EXPECTED_CERT,,}" ]; then
+if [ "${approved,,}" != "${EXPECTED_CERT,,}" ]; then
   echo "::error::Certificate differs from approved signing identity"; exit 1
-fi
-# Legacy apps without a pinned fingerprint must match the certificate embedded
-# in their most recent *published APK*, not merely the configured secret.
-# Once pinned, this one-time historical APK download is no longer needed.
-if [ -z "${EXPECTED_CERT:-}" ]; then
-  prior_tag="$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '[.[] | select(.draft == false and .prerelease == false) | select(any(.assets[]?; .name | ascii_downcase | endswith(".apk")))] | sort_by(.published_at // .created_at) | last | .tag_name // empty')"
-  if [ -z "$prior_tag" ]; then
-    echo "::error::No previous production APK or pinned signing certificate; refusing unverified signing identity."
-    exit 1
-  fi
-  previous_dir="$RUNNER_TEMP/release-signer-reference"
-  mkdir -p "$previous_dir"
-  gh release download "$prior_tag" --repo "$GH_REPO" --pattern '*.apk' --dir "$previous_dir"
-  mapfile -t previous_apks < <(find "$previous_dir" -maxdepth 1 -type f -iname '*.apk')
-  if [ "${#previous_apks[@]}" -ne 1 ]; then
-    echo "::error::Expected exactly one previous APK to verify signing lineage."
-    exit 1
-  fi
-  old_cert="$("$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "${previous_apks[0]}" | python3 -c 'import re,sys; text=sys.stdin.read(); lines=[x for x in text.splitlines() if "certificate" in x.lower() and "sha-256" in x.lower()]; m=next((re.search(r"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])",x) for x in lines if re.search(r"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])",x)),None); print(m.group(0) if m else "")')"
-  if [ -z "$old_cert" ]; then
-    echo "::error::Could not parse SHA-256 certificate fingerprint from the published APK. Do not infer a signing mismatch."
-    exit 1
-  fi
-  if [ "${old_cert,,}" != "${approved,,}" ]; then
-    echo "::error::Signing identity mismatch: published APK fingerprint=$old_cert; configured keystore fingerprint=$approved."
-    exit 1
-  fi
-  echo "::notice::Legacy release certificate verified against $prior_tag. Pin certificate SHA-256 in the app workflow: $approved"
 fi
 if [ "${SIGNING_MODE:-properties}" = env ]; then
   export AI_USAGE_KEYSTORE_FILE="$ks"
