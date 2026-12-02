@@ -4,7 +4,8 @@
 
 ## アプリの移行
 - [x] LinkAutoDL 0.4.0：標準構成・共通部品・Dependabot・表示モード設定の廃止（2026-12-02）
-- [ ] G widget+：Hilt・DataStore・OkHttp・kotlinx.serialization・コルーチンへ。共通部品・Dependabot。ウィジェットはGlance化の得失を確かめてから（ADR-0039の画像方式は維持）。設定画面（`ConfigureActivity`）はAndroidの仕組み上Activityが別に要る
+- [x] G widget+ 2.4.0（第1段）：共通部品・OkHttp・kotlinx.serialization・最新ライブラリ・R8・Dependabot（2026-12-02）
+- [ ] G widget+（第2段）：Hilt、設定をRoom・DataStoreへ、描き直しをコルーチンへ、Glanceの検討（g-widget の `docs/TODO.md`）
 - [ ] File：Composeで書き直し
 - [ ] Voice Memory：Composeで書き直し（録音データとDBの引き継ぎに注意）
 - [ ] Limitless：Composeで書き直し、ウィジェットはGlance
@@ -13,7 +14,7 @@
 各アプリで行うこと：共通ワークフローの参照を最新に（`branches: ['**', '!dependabot/**']`、`id-token: write`）、`.github/dependabot.yml`と`dependencies.yml`、共通部品（`AppTheme`・`CrashLog`・`CrashLogSection`）、資料の基本セット、テーマ設定があれば廃止。
 
 ## オーナーにお願いすること
-- 使い終わったブランチの削除（この開発環境からは削除できない）：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`、android-tools `codex/shared-widget-style`、link-auto-dl `standard`
+- 使い終わったブランチの削除（この開発環境からは削除できない）：launcher `codex/shared-widget-style`・`next`、limitless `codex/copilot-floating-adaptive`・`codex/material3-shared-policy-20261106`、file `codex/file-version-guard`・`codex/shared-widget-style`・`codex/verify-release-signing`、android-tools `codex/shared-widget-style`、link-auto-dl `standard`、g-widget `standard`
 
 ## 保留
 - 署名方式の統一（File・Voice Memoryの1-Secret方式を従来方式へ）：鍵を開くパスワードがSecretから導出されていて、オーナーが元のSecretの値を持っていないと移せない。持っていれば移行できる
