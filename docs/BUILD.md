@@ -86,3 +86,10 @@ Compose BOM 2026.11以降は`compileSdk { version = release(37) { minorApiLevel 
 Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`・`KEY_ALIAS`（必要なアプリだけ）。
 
 共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
+
+## ローカルでのビルド（AIの開発環境）
+Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。
+1. Gradle（`services.gradle.org`）と`commandlinetools`（`dl.google.com`）を取得し、`sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"`。
+2. Maven Centralが429を返す環境では、`~/.gradle/init.d/`の初期化スクリプトでGoogleのミラー（`https://maven-central.storage-download.googleapis.com/maven2/`）を先に使う。リポジトリには入れない。
+3. CIと同じ確認：`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。配布版の確認だけなら、使い捨ての`keystore.properties`でデバッグ鍵を指す（コミットしない）。
+

@@ -27,6 +27,7 @@
 - [docs/DESIGN.md](docs/DESIGN.md)：Material 3・フォント・ウィジェット・設定と表示の整合性
 - [docs/LINE_MESSAGING.md](docs/LINE_MESSAGING.md)：LINE「AI通知Bot」の共通設定
 - [docs/DECISIONS.md](docs/DECISIONS.md)：判断の記録
+- [docs/TODO.md](docs/TODO.md)：残作業（標準構成への移行の進み具合）
 - `.github/workflows/android-app.yml`：各アプリが呼ぶビルド・公開の共通ワークフロー
 - `.github/workflows/dependency-update.yml`：Dependabotの更新を検査して取り込む共通ワークフロー
 - `.github/workflows/library.yml`：共通部品ライブラリのビルドと公開
