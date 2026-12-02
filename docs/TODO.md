@@ -22,7 +22,7 @@
 
 ## A→ダークモード修正→C→Fの着手記録（2026-12-03）
 - A：File 1.6.2（app.simple.file、versionCode 22）、Voice Memory 2.3.1（jp.local.voicememorylab、versionCode 100027）の新固定署名による正式APK公開・CI成功。File旧鍵をmainから削除（3004dc3）、旧Secret FILE_SIGNING_PASSWORDはオーナー削除済み。Voice Memory旧鍵は作業ブランチから削除済み、正式版の旧Secretはオーナーが削除可能。Git履歴は維持。
-- 共通基盤のSecrets専用ワークフロー・新規鍵生成・テンプレート・回帰テストをmainへ反映（113faf3）。Fileの[新共通ワークフロー検証](https://github.com/takahiro-o8/file/actions/runs/46969307861)成功。Voice Memoryは同じ固定参照に変更し再検証する。旧bootstrap/導出スクリプト・残存参照の最終整理は未完了。
+- 共通基盤のSecrets専用ワークフロー・新規鍵生成・テンプレート・回帰テストをmainへ反映（113faf3）。Fileの[新共通ワークフロー検証](https://github.com/takahiro-o8/file/actions/runs/46969307861)成功。Voice Memoryは同じ固定参照に変更し再検証する。旧bootstrap/導出スクリプトの現行参照はないことを確認。`signing-cleanup`で旧スクリプトを削除し、回帰テストを通す（過去の固定SHAとGit履歴は維持）。
 - C・Fは未着手。ダークモード修正版の公開を先行し、Voice Memoryの要約切替不具合は独立した修正として優先対応する。全作業の最新CI・ブランチを再確認してからmainへの反映を行う。Launcherは別の開発者のcompose-home作業中のため、テーマ参照更新を含め同時に編集しない。
 
 ## 追加不具合（2026-12-03・修正GO受領、作業中）
