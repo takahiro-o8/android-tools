@@ -1,11 +1,13 @@
 package app.simple.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -29,7 +31,11 @@ fun AppTheme(content: @Composable () -> Unit) {
     } else {
         dynamicLightColorScheme(context).copy(background = Color.White, surface = Color.White)
     }
-    MaterialTheme(colorScheme = scheme, typography = AppTypography, content = content)
+    MaterialTheme(colorScheme = scheme, typography = AppTypography) {
+        // MaterialTheme はパレットを設定するだけ。Surface を持たない画面にも前景色を供給する。
+        // 壁紙を表示する Launcher のホームを覆わないよう背景は描かない。
+        CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
+    }
 }
 
 /** Pixel の Google Sans（端末に無ければ標準の書体）。 */
