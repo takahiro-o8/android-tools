@@ -62,7 +62,7 @@ implementation("app.simple:core:1.1.0")
 implementation("app.simple:core-widget:1.1.0") // 自作ウィジェットがあるアプリだけ
 ```
 
-Compose BOM 2026.11以降は`compileSdk { version = release(37) { minorApiLevel = 2 } }`（37.2）が必要。
+KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.21）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。Compose BOM 2026.11以降は`compileSdk { version = release(37) { minorApiLevel = 2 } }`（37.2）が必要。
 
 `Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。
 
@@ -91,5 +91,6 @@ Secrets：`KEYSTORE_PASSWORD`（必須）、`KEYSTORE_BASE64`・`KEY_PASSWORD`�
 Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。
 1. Gradle（`services.gradle.org`）と`commandlinetools`（`dl.google.com`）を取得し、`sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"`。
 2. Maven Centralが429を返す環境では、`~/.gradle/init.d/`の初期化スクリプトでGoogleのミラー（`https://maven-central.storage-download.googleapis.com/maven2/`）を先に使う。リポジトリには入れない。
-3. CIと同じ確認：`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。配布版の確認だけなら、使い捨ての`keystore.properties`でデバッグ鍵を指す（コミットしない）。
+3. 日本語のファイル名を扱うテストがあるので、ロケールはUTF-8（`LC_ALL=C.UTF-8`）にする。メモリが少ない環境では`--no-daemon --max-workers=2`。
+4. CIと同じ確認：`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。配布版の確認だけなら、使い捨ての`keystore.properties`でデバッグ鍵を指す（コミットしない）。
 
