@@ -28,7 +28,7 @@ fun CrashLogSection(modifier: Modifier = Modifier) {
     var safe by remember { mutableStateOf(CrashLog.safe(context)) }
     Section("停止の記録", modifier) {
         if (safe) {
-            Note("安全モードです。起動時の付加的な処理を止めています。", color = MaterialTheme.colorScheme.error)
+            Note("安全モードです。起動時の付加的な処理を止めています。", MaterialTheme.colorScheme.error)
             TextButton(onClick = { CrashLog.endSafe(context); safe = false }, Modifier.padding(horizontal = 8.dp)) {
                 Text("安全モードを終える")
             }

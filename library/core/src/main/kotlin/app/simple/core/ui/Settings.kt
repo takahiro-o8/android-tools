@@ -43,15 +43,15 @@ fun Section(title: String, modifier: Modifier = Modifier, content: @Composable (
     }
 }
 
-/** Pixel と同じトグル（オンのときはテーマ色で塗り、つまみにチェック）。行全体ではなくスイッチで切り替える。 */
+/** Pixel と同じトグル（オンのときはテーマ色で塗り、つまみにチェック）。`SwitchRow("名前", 値) { 新しい値 -> }` と書ける。 */
 @Composable
 fun SwitchRow(
     label: String,
     checked: Boolean,
-    onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true,
+    onChange: (Boolean) -> Unit,
 ) {
     ListItem(
         headlineContent = { Text(label) },
@@ -94,8 +94,9 @@ fun <T> ChoiceRow(
     }
 }
 
-/** 補足の小さな文字。 */
+/** 補足の小さな文字。`Note("文", 色)` と書ける。 */
+@Suppress("ComposeModifierNotUsedAtRoot", "ModifierParameter")
 @Composable
-fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+fun Note(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = color, modifier = modifier.padding(horizontal = 16.dp, vertical = 6.dp))
 }
