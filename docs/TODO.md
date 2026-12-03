@@ -17,7 +17,7 @@
 | [File](https://github.com/takahiro-o8/file) | [1.6.4](https://github.com/takahiro-o8/file/releases/tag/v1.6.4) | — | C完了（正式公開・文書統合済み） |
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.0](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.0) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
-| [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | hilt-migration | D最終検証CI47108787289成功、2008596をmainへ早送り。正式CI47111854364実行中、公開・文書統合未確認 |
+| [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
 
 全アプリはSecrets専用共通ワークフロー0e8de2dを参照。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
@@ -31,7 +31,7 @@
 - A01：Voice MemoryのローカルAPK署名経路。版数基準値の直読を修正し、共通採番・署名前後のAPK照合を実装。テスト鍵・架空APK・オフラインGitHub CLIで旧版拒否、実署名・証明書照合・一時領域削除を確認（[CI47011976323](https://github.com/takahiro-o8/voice-memory/actions/runs/47011976323)成功）。main b69e0e0に反映済み。正式ローカルAPKとblob、workflow_dispatchは用意できず、本番のローカル経路公開は未実施。通常署名CIは2.3.2で成功済み。新しい正式APKは公開していない。
 - A02：Voice Memory旧Secret VOICE_MEMORY_SIGNING_PASSWORDは不要。オーナーが削除できる。新Secretsは保持。
 - A03：2026-12-03 13時台にmainへの未反映コミットがないことを再照合。削除候補：file/compose-refinements・signing-unification、android-tools/signing-cleanup・signing-unification・theme-contrast、launcher/compose-datastore・compose-home・finish-rest・fix-home-start・theme-contrast、voice-memory/fix-local-summary・sign-local-validation・signing-unification・standard、limitless/theme-contrast、g-widget/theme-contrast。接続ツールに削除操作がなく未削除。別担当の作業再開の可能性もあるため削除直前に再照合し、全main・android-tools/mavenは保持。
-- A04：Launcher・Fileの起動回帰テストは正式公開済み（File 1.6.4）。共通AGENTS.mdにJVM起動回帰テストを標準化。Voice Memory 3.0.0も別担当が起動テストを整備済み。Limitless 4.4.2の起動回帰テストも正式公開済み。G widget+は検証中。
+- A04：Launcher・Fileの起動回帰テストは正式公開済み（File 1.6.4）。共通AGENTS.mdにJVM起動回帰テストを標準化。Voice Memory 3.0.0も別担当が起動テストを整備済み。Limitless 4.4.2の起動回帰テストも正式公開済み。G widget+ 2.5.3も起動回帰テストを正式公開済み。A04完了。
 - A05：File正式公開後の引き継ぎ・共通表更新済み。C/Aの実装・通常CI・文書整理は完了。残るのはA01の本番ローカル経路未検証とA02/A03の本人操作。
 
 ## 別担当への引き継ぎ（この担当では個別実装しない）
@@ -40,7 +40,7 @@
 済み（2026-12-03、[5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2)）。アイコン長押しと背景メニューの同時発火を修正（押した所に部品があればページのメニューを出さない`Edits.onItem`）、BasicTextField・Sliderのstate API化、`enableEdgeToEdge`への置き換え、配置JSONの保存・読み込みテスト（Robolectric）。Launcherの`docs/TODO.md`の残作業はなし。WallpaperServiceのCanvas、他社ウィジェットのAndroidView、QUERY_ALL_PACKAGESは既存の判断どおり維持。
 
 ### D：G widget+
-[TODO](https://github.com/takahiro-o8/g-widget/blob/main/docs/TODO.md)。Store・Cache・Net・AutoRefresh・RefreshEngine・Refresher・Progress・Slices・ImagesをHiltの状態・I/Oクラスにする。WidgetProvider/WorkerのDI、本体約200・テスト約80か所を移行。計算のみobjectは維持。RemoteViewsのまま（ADR-0042、Glanceではライト/ダークの画像組を渡せない）。起動回帰テストも整備。
+完了（2026-12-03、[2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3)）。9クラスのHilt化・Worker/描画のDI・起動/再生成・Worker生成・進捗通知の回帰テストを整備。RemoteViews・既存ID・署名・保存形式を維持。最終検証CI47108787289・正式CI47111854364成功。文書もmainへ統合済み。実機確認はオーナー担当。
 
 ### E：Limitless
 完了（2026-12-03、[4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2)）。Cookie削除手順のJVM回帰テスト3件、起動・再生成・ウィジェット経由起動の回帰テスト、テスト変更時のCI起動を整備。検証CI47098327813・正式CI47107969279成功。文書もmainへ統合済み。旧Robolectricで実際のCookie削除が再現できない原因は未特定、実機での削除挙動は未確認。
