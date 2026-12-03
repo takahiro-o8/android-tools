@@ -70,3 +70,6 @@ LINE通知は実施しない方針を維持し、残作業・引き継ぎのTODO
 
 ## 2026-12-03 旧署名方式の終了
 File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のSecrets署名を検証した。旧方式の現行参照がないことを確認し、bootstrap-signing.shとderive-signing-password.pyを現行ツリーから除去する。既存の固定SHAとGit履歴は保持し、他アプリの署名鍵・証明書は変更しない。
+
+## 2026-12-03 開発担当の分離
+オーナーは推奨順序の2（File残改善）・3（共通基盤仕上げ）のみをこのチャットで継続し、Launcher・G widget+・Limitless・Voice Memoryの個別開発は別のチャットまたはAIに引き継ぐと指示。Voice Memory全面標準化は最後。各担当の残作業は削除せず、既存の作業ブランチを保持する。
