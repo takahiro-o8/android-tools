@@ -16,7 +16,7 @@
 | File | 1.6.2 | `signing-unification` / `compose-refinements` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
 | Voice Memory | 2.3.2 | — | 新署名・要約切替修正版公開済み、全面標準化は未着手 | 0e8de2d |
 | Limitless | 4.4.1 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | 0e8de2d |
-| Launcher | 5.0.0 | `fix-home-start`（`theme-contrast`を含む） | 移行済み（5.0.0で完成：ホーム本体をCompose（旧ホームのビューは削除、入口は`HomeActivity`1つ）、設定をDataStore、Hilt・コルーチン。他社ウィジェットは`AndroidView`、動く壁紙はCanvasのまま）。オーナー指示で試作の実機確認前に置き換え。戻すときは4.9.0のAPK（先に設定ファイルを書き出す）。共通部品1.2.1（ダークモードの文字色）の適用は未 | 0448237 |
+| Launcher | 5.0.1 | — | 移行済み（5.0.0で完成：ホーム本体をCompose（旧ホームのビューは削除、入口は`HomeActivity`1つ）、設定をDataStore、Hilt・コルーチン。他社ウィジェットは`AndroidView`、動く壁紙はCanvasのまま）。オーナー指示で試作の実機確認前に置き換え。戻すときは4.9.0のAPK（先に設定ファイルを書き出す）。共通部品1.2.1適用済み。5.0.0は起動時に必ず落ちる不具合があり5.0.1で修正（起動テストをRobolectricで追加） | 0e8de2d |
 
 共通基盤：最新コミット`b70cbcc`以降。共通部品ライブラリは1.2.1（`library/`、`maven`ブランチで公開）。
 
@@ -29,8 +29,8 @@
 - File・共通基盤のダークモード：共通AppThemeの既定LocalContentColorを修正し、共通部品1.2.1をmain/mavenに公開（[CI](https://github.com/takahiro-o8/android-tools/actions/runs/46972562584)成功）。Launcherの壁紙透過は保持。Fileの一覧・ビューアー・PDF編集の個別配色・検索強調・回帰テストを実装（46b6350）、1.2.1を適用（71d3816）、[最新検証CI](https://github.com/takahiro-o8/file/actions/runs/46972914204)成功、main反映済み。文書コミットのskip ciで公開未起動のため、旧IDの設定削除とテスト変更時のCI起動を追加したbc45e80の[検証CI](https://github.com/takahiro-o8/file/actions/runs/46976631054)成功、mainへ早送り済み。[正式CI46979087193](https://github.com/takahiro-o8/file/actions/runs/46979087193)実行中。正式Releaseを確認する。Limitless・G widget+は作業競合なし、`theme-contrast`で共通部品1.2.1と共通署名ワークフロー（0e8de2d）を適用済み。[Limitless検証](https://github.com/takahiro-o8/limitless/actions/runs/46975339354)・[G widget+検証](https://github.com/takahiro-o8/g-widget/actions/runs/46975366854)は成功、main反映済み。G widget+は[2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2)を正式公開済み（CI46977033731）。Limitlessも[4.4.1正式公開](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1)・[正式CI](https://github.com/takahiro-o8/limitless/actions/runs/46977643547)成功。Launcherの先行作業が完了したので、共通部品・共通ワークフローを `theme-contrast` のaee71e4で更新、[検証CI46979021963](https://github.com/takahiro-o8/launcher/actions/runs/46979021963)実行中。
 - Voice Memory：端末内モデルを指定してもAPIキーが残っている限りGeminiに固定される問題を修正。要約方式の明示設定、端末内指定再要約予約を優先、切替時のキュー再開、要約送信直前のモード確認、テストを実装（b92c2f4）。[初回検証](https://github.com/takahiro-o8/voice-memory/actions/runs/46971884669)は2.3.1の並行公開とversionCodeが競合して停止。新共通署名ワークフローを固定参照した3bc5c5fで[再検証46973209200](https://github.com/takahiro-o8/voice-memory/actions/runs/46973209200)成功、mainへ早送り済み。[正式CI46975039697](https://github.com/takahiro-o8/voice-memory/actions/runs/46975039697)で2.3.2を公開中（検証済みversionCode 100028）。正式CI成功、[2.3.2公開](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2)・APK実体確認済み。原音・文字・要約は保持。正式修正版公開までは旧アプリを残し、必要に応じて最新.vmemバックアップを取り直す。
 
-## Launcher 5.0.0 のホームが起動しない不具合（2026-12-03・修正GO受領、作業中）
-- 原因: `HomeModel` の init が後ろで宣言した `preview` を初期化前に触り、起動のたびに NullPointerException。`fix-home-start`で修正し、共通部品1.2.1の適用（`theme-contrast`）と一緒に公開する。起動の回帰テスト（Robolectric）を追加する
+## Launcher 5.0.0 のホームが起動しない不具合（2026-12-03・済み）
+- 原因: `HomeModel` の init が後ろで宣言した `preview` を初期化前に触り、起動のたびに NullPointerException。[5.0.1](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.1)で修正し、共通部品1.2.1の適用（`theme-contrast`）と一緒に公開。起動の回帰テスト（Robolectric、`StartupTest`）を追加。各アプリでも同様の起動テストを足すと、起動時の落ちを公開前に止められる
 
 ## 残作業（この順に）
 
