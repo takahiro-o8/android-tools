@@ -1,10 +1,10 @@
 # 引き継ぎ・残作業（2026-12-03）
 
-初めに共通 [AGENTS.md](../AGENTS.md)・[BUILD.md](BUILD.md) と対象アプリのAGENTS・README・SPEC・TODO・DEVLOG・DECISIONSを読む。実機確認はオーナーが適宜行うので、個別の実機確認項目を残作業に列挙しない。複数AIが同じアプリを同時編集しない。原則main直接開発・通常Pushは検証のみ・完成時に明示的に公開要求（AGENTS.md・BUILD.md）。
+初めに共通 [AGENTS.md](../AGENTS.md)・[BUILD.md](BUILD.md) と対象アプリのAGENTS・README・SPEC・TODO・DEVLOG・DECISIONSを読む。実機確認はオーナーが適宜行うので、個別の実機確認項目を残作業に列挙しない。複数AIが同じアプリを同時編集しない。原則main直接開発・通常PushはCIスキップ（ローカル検証）・完成時に明示的に公開要求（AGENTS.md・BUILD.md）。
 
 ## オーナーの最新担当指示
 
-2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。共通基盤の公開条件変更をFile・Launcher・Voice Memory・G widget+のmainに適用済み。以下は以前の担当分けの記録。
+2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。またGitHub Actions無料枠の節約のため、通常Pushではビルドを起動せず `[release] ` コミットと手動実行（`workflow_dispatch`）・Dependabotのみ実行する方式へ移行する（手動検証 `publish: false` は `cancel-in-progress: true`）。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。File・Launcher・Voice Memory・G widget+のmainには適用済み。以下は以前の担当分けの記録。
 
 このチャットでは **C（Fileの残改善）→A（共通基盤の仕上げ）** のみ進める。B（Launcher個別不具合・改善）・D（G widget+ Hilt化）・E（Limitlessテスト修復）・F（Voice Memory全面標準化）は別チャット・別AIに引き継ぐ。Fは最後。個別開発のGOは担当ごとに最新指示を確認する。共通基盤の署名経路の修正のみVoice Memoryで実施したが、録音・画面・保存処理は未変更。
 
@@ -20,13 +20,11 @@
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
 
-共通ワークフロー247cc37（明示公開方式）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47115542500・47115647850成功。各アプリの検証CIはFile 47115731166・Launcher 47115762417・Voice Memory 47115831583・G widget+ 47115861865（結果未確認）。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
+共通ワークフロー247cc37（明示公開方式）および通常Pushスキップ方式（`templates/workflows/build.yml`、`cdd081a`）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47120258410成功。4アプリすべて通常Pushで `skipped`（ランナー未起動・0分消費：File 47120356866・G widget+ 47120361446・Launcher 47120258838・Voice Memory 47120365247）を確認済み。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
-## 新運用への移行（作業中）
+## 新運用への移行（残り）
 
-- **作業中（担当：共通基盤・CI節約担当、起点コミット `b394163`）**：オーナーGO（2026-12-03）に基づき、GitHub Actions無料枠の節約のため、通常Pushではビルドを起動せず `[release] ` コミットと手動実行（`workflow_dispatch`）・Dependabotのみ実行する方式へ移行する（手動検証 `publish: false` は `cancel-in-progress: true`）。対象：`android-tools`（ルール・文書・テンプレート）および `file`・`g-widget`・`launcher`・`voice-memory` の `.github/workflows/build.yml`。`limitless` は別AIの `auth-ux-overhaul` 進行中のため触らず引き継ぐ。
-- 直前の4アプリ検証CI（File 47115731166・Launcher 47115762417・Voice Memory 47115831583・G widget+ 47115861865）はすべて成功・新規Release未作成を確認済み。
-- Limitlessは別AIのauth-ux-overhaulを維持。その担当が統合前または次の着手前にテンプレートと同じpublish入力・トリガー・通常Pushスキップ・共通SHAを適用する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
+- Limitlessは別AIの`auth-ux-overhaul`を維持。その担当が統合前または次の着手前に`templates/workflows/build.yml`と同じ`branches: ['main']`・`concurrency`3系統分離（`verify`のみ`cancel-in-progress: true`）・`jobs.apk.if`（通常Pushスキップ）・`publish`入力・共通SHA（`247cc37`）を適用する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
 
 ## C：File（完了）
 
@@ -56,7 +54,7 @@
 
 ## 各アプリの移行で毎回やること
 - File 1.6.0・Limitless 4.2.0/4.3.0 の進め方が手本（ウィジェットのGlance化はLimitlessの`docs/DECISIONS.md`。Glanceは入れ子10段まで）：外から開かれる入口は`activity-alias`で名前を保つ、SharedPreferencesは`SharedPreferencesMigration`で同じキーのままDataStoreへ、画面を直接触るRobolectricテストはViewModelのテストへ置き換え（`SavedStateHandle(route = …)`は`navigation-testing`）、手作りのビューはまず`AndroidView`
-- `.github/workflows/build.yml`：トリガーを`branches: ['**', '!dependabot/**']`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）、`publish`の明示条件と`.release-request`パスをテンプレートから反映
+- `.github/workflows/build.yml`：トリガーを`branches: ['main']`と`workflow_dispatch`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）、`jobs.apk.if`（通常Pushスキップ）・`concurrency`3系統分離・`publish`の明示条件・`.release-request`パスをテンプレートから反映
 - `.github/dependabot.yml`と`.github/workflows/dependencies.yml`（`templates/`から）
 - Kotlinの版はComposeのプラグイン2.4.21で決める。compileSdkは37.2（Compose BOM 2026.11のため）
 - 共通部品：`CrashLog.install`、`AppTheme`、設定画面に`CrashLogSection`。アプリ内のテーマ設定は廃止
