@@ -1,4 +1,4 @@
-# 引き継ぎメモ・残作業（2026-12-02 時点）
+# 引き継ぎメモ・残作業（2026-12-03 時点）
 
 新しいチャット・別のAIはこのファイルから再開する。まず`AGENTS.md`（共通ルール）と`docs/BUILD.md`（ビルドの仕組み・ローカルでのビルド手順）を読む。
 
@@ -8,12 +8,17 @@
 
 標準構成（`AGENTS.md`の「実装」）：Compose + Material 3、単一Activity + Navigation Compose、ViewModel + StateFlow、Hilt、コルーチン、DataStore（設定）、Room（構造のあるデータ）、kotlinx.serialization、OkHttp、Coil、WorkManager、Glance（自作ウィジェット）、共通部品ライブラリ`app.simple:core`。
 
+## 担当範囲（2026-12-03・最新オーナー指示）
+- このチャットでは前回の推奨順序の2・3のみ：C（Fileの残改善）→A（共通基盤の仕上げ）。Fileの`compose-refinements`を引き継ぎ、検証・公開まで進める。Aは署名経路の検証、完了済みブランチの安全な整理、起動回帰テストの整備方針、TODO更新。旧Secret削除はオーナー操作。
+- B（Launcher個別不具合・改善）、D（G widget+ Hilt化）、E（Limitlessテスト修復）、F（Voice Memory全面標準化）は別チャット・別AIへ引き継ぐ。このチャットでは個別開発をしない。各アプリのTODO・DEVLOG・DECISIONSを起点に再開する。Voice Memoryは最後。共通基盤の仕上げに必要な最小限の検証はAの範囲。
+- File 1.6.3のダークモード修正版は正式CI46979087193成功・公開済み。Cの28516312は版数23が1.6.3と競合して停止したため、最新公開後に同CI46979468023を再実行（attempt 2、実行中）。
+
 ## 進み具合
 
 | アプリ | 最新版 | 作業中ブランチ | 状態 | 共通ワークフローの参照 |
 |---|---|---|---|---|
 | G widget+ | 2.5.2 | — | 移行済み（Room・DataStore・Hilt・コルーチン）。ウィジェットはADR-0042でRemoteViewsのまま（Glanceにしない）。残りはobjectのHilt化 | 0e8de2d |
-| File | 1.6.2 | `signing-unification` / `compose-refinements` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 1dae32d |
+| File | 1.6.3 | `compose-refinements` | 移行済み（Compose・単一Activity・Hilt・DataStore・コルーチン）。LinkAutoDLはFileに統合済み（旧リポジトリ削除済み）。拡大画像・連続PDF・編集キャンバスはAndroidView埋め込み（Compose化は file の TODO） | 0e8de2d |
 | Voice Memory | 2.3.2 | — | 新署名・要約切替修正版公開済み、全面標準化は未着手 | 0e8de2d |
 | Limitless | 4.4.1 | — | 移行済み（画面・編集画面Compose・ウィジェットGlance・Hilt・DataStore・コルーチン。Material Viewsなし） | 0e8de2d |
 | Launcher | 5.0.1 | — | 移行済み（5.0.0で完成：ホーム本体をCompose（旧ホームのビューは削除、入口は`HomeActivity`1つ）、設定をDataStore、Hilt・コルーチン。他社ウィジェットは`AndroidView`、動く壁紙はCanvasのまま）。オーナー指示で試作の実機確認前に置き換え。戻すときは4.9.0のAPK（先に設定ファイルを書き出す）。共通部品1.2.1適用済み。5.0.0は起動時に必ず落ちる不具合があり5.0.1で修正（起動テストをRobolectricで追加） | 0e8de2d |
