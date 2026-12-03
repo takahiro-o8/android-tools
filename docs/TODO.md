@@ -13,7 +13,7 @@
 | アプリ | 正式版 | 作業中 | 状態 |
 |---|---|---|---|
 | [File](https://github.com/takahiro-o8/file) | [1.6.3](https://github.com/takahiro-o8/file/releases/tag/v1.6.3) | compose-refinements | Cのコード実装済み・CI診断中 |
-| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [2.3.2](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2) | — | 要約切替・署名修正済み。F未着手 |
+| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [2.3.2](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2) | `fix-local-summary`・`standard` | F作業中（2026-12-03、別チャット）。端末内モデルで要約が進まない不具合の修正を先に公開し、全面書き直しを1つの版で公開 |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | — | Hilt残改善を別担当へ |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.1](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1) | — | ClaudeWebSessionTestを別担当へ |
@@ -48,6 +48,7 @@
 [TODO](https://github.com/takahiro-o8/limitless/blob/main/docs/TODO.md)。RobolectricでCookieの削除を確認できないため一時除外したClaudeWebSessionTestの原因調査・修復・再有効化。起動回帰テストも整備。
 
 ### F：Voice Memory（最後）
+**作業中（2026-12-03・GO受領「ボイスメモリー一度に全部やろう。なおあるべき姿に変えるところは全部直して」「内部モデルに切り替えても進まない件も直して」）。不具合修正は`fix-local-summary`、全面書き直しは`standard`。**
 [TODO](https://github.com/takahiro-o8/voice-memory/blob/main/docs/TODO.md)。準備調査済み、個別コード未着手。4 Activityを単一Activity＋Navigation Compose、Compose/Material3、ViewModel/StateFlow、Hilt、コルーチン、DataStore（既存キー・型・同期スナップショット）、memory.db v6とfeatures.db v2の別DBのままRoom追加型移行。原音・元の文字起こし・要約・暗号化.vmemバックアップ形式・通知・明示的停止・外部送信制約を維持。通常CIとローカル署名の両方を維持。既存テスト、追加の起動回帰・移行互換テスト、共通部品・依存管理・文書の標準化、[旧Issue #1](https://github.com/takahiro-o8/voice-memory/issues/1)の現状照合。外部モデルを必要とする3組のローカル検証も維持。DB・録音を破壊的に作り直さない。
 
 ## 各アプリの移行で毎回やること
