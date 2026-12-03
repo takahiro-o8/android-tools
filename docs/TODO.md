@@ -4,7 +4,7 @@
 
 ## オーナーの最新担当指示
 
-2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。共通基盤の公開条件変更を順次適用中。以下は以前の担当分けの記録。
+2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。共通基盤の公開条件変更をFile・Launcher・Voice Memory・G widget+のmainに適用済み。以下は以前の担当分けの記録。
 
 このチャットでは **C（Fileの残改善）→A（共通基盤の仕上げ）** のみ進める。B（Launcher個別不具合・改善）・D（G widget+ Hilt化）・E（Limitlessテスト修復）・F（Voice Memory全面標準化）は別チャット・別AIに引き継ぐ。Fは最後。個別開発のGOは担当ごとに最新指示を確認する。共通基盤の署名経路の修正のみVoice Memoryで実施したが、録音・画面・保存処理は未変更。
 
@@ -20,7 +20,12 @@
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
 
-共通ワークフロー247cc37（明示公開方式）への切替中。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
+共通ワークフロー247cc37（明示公開方式）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47115542500・47115647850成功。各アプリの検証CIはFile 47115731166・Launcher 47115762417・Voice Memory 47115831583・G widget+ 47115861865（結果未確認）。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
+
+## 新運用への移行（残り）
+
+- 共通のmain直接開発・明示公開方式は反映済み。4アプリの検証CI結果・公開されていないことを確認する。
+- Limitlessは別AIのauth-ux-overhaulを維持。その担当が統合前または次の着手前にテンプレートと同じpublish入力・トリガー・共通SHAを適用し、検証CIを確認する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
 
 ## C：File（完了）
 
