@@ -4,6 +4,8 @@
 
 ## オーナーの最新担当指示
 
+2026-12-03 最新指示「EとDの開発開始して」により、E・Dの個別開発を開始する。作業ブランチは Limitless `fix-session-tests`、G widget+ `hilt-migration`。以下は以前の担当分けの記録。
+
 このチャットでは **C（Fileの残改善）→A（共通基盤の仕上げ）** のみ進める。B（Launcher個別不具合・改善）・D（G widget+ Hilt化）・E（Limitlessテスト修復）・F（Voice Memory全面標準化）は別チャット・別AIに引き継ぐ。Fは最後。個別開発のGOは担当ごとに最新指示を確認する。共通基盤の署名経路の修正のみVoice Memoryで実施したが、録音・画面・保存処理は未変更。
 
 標準構成：Compose + Material 3、単一Activity + Navigation Compose、ViewModel + StateFlow、Hilt、コルーチン、DataStore、Room、kotlinx.serialization、OkHttp、Coil、WorkManager、Glance（G widget+は例外）。アプリは別々のリポジトリ。テーマは端末に追従。共通部品は app.simple:core 1.2.1（mavenブランチ公開済み）。独自ルールを極力廃止し、手間やリスクよりあるべき姿を優先する。
@@ -15,8 +17,8 @@
 | [File](https://github.com/takahiro-o8/file) | [1.6.4](https://github.com/takahiro-o8/file/releases/tag/v1.6.4) | — | C完了（正式公開・文書統合済み） |
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.0](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.0) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
-| [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | — | Hilt残改善を別担当へ |
-| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.1](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1) | — | ClaudeWebSessionTestを別担当へ |
+| [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | hilt-migration | D着手：Hilt化・起動テスト |
+| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.1](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1) | fix-session-tests | E着手：テスト修復・起動テスト |
 
 全アプリはSecrets専用共通ワークフロー0e8de2dを参照。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
