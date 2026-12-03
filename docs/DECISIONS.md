@@ -78,3 +78,9 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 ## 2026-12-03 原則main一本・検証と正式公開の分離
 - オーナー指示：個人のための個人開発で、複数AIを使っても同一アプリを同時改修しない。従来の作業ブランチ作成・統合・削除を原則廃止し、mainへ直接コミット・Pushする。必要な例外、Dependabotの一時PR、配布専用mavenは維持。
 - 通常Pushは署名付き検証のみ。完成時はmainで`[release] `件名のPushまたは`publish: true`の明示実行で全検査を経て公開する。GitHub接続で公開のみを要求する場合は`.release-request`を更新できる。Dependabotは取り込み後の検証にとどめる。新しい正式公開を伴わない移行とする。Limitlessの開発中ブランチは担当を尊重して触らず、統合前または次回着手前に切り替える。失敗時は修正またはrevert、強制Pushはしない。
+
+## 2026-12-03 GitHub Actions無料枠の節約（通常Pushではビルドを起動しない）
+- 背景：2026-12-01〜03の約2日半で非公開5アプリのActions消費が約975〜1,000分（Freeプラン月間枠$12.0＝2,000分の約50%）に達した。標準構成移行で1回あたり8〜13分に増加した状態で、開発途中のこまめなPushのたびにフルビルドが完走していたことが主因。
+- オーナー指示（GO）：個人利用・複数AIによるバイブコーディング運用のため、リポジトリは非公開（Private）のまま維持し、**通常の途中PushではGitHub Actionsを起動せず、`[release] ` コミット（正式公開）と手動実行（`workflow_dispatch`）・Dependabotのみ実行する**方式へ切り替える。
+- 仕組み：各アプリの`build.yml`で`on.push.branches: ['main']`とし、`jobs.apk.if`で`workflow_dispatch`またはmainの`[release] `コミットのみ実行する（条件外の通常Pushはランナーを起動せず0分消費）。`concurrency`は公開（`production-*`、`cancel-in-progress: false`）・手動検証（`verify-*`、`cancel-in-progress: true`）・通常Pushスキップ（`skip-<run_id>`、`cancel-in-progress: false`）に分離し、通常Pushが実行中の手動検証をキャンセルしないようにする。
+- 適用範囲：`android-tools`のルール・文書・テンプレートおよび`file`・`g-widget`・`launcher`・`voice-memory`に適用。`limitless`は別AIの`auth-ux-overhaul`進行中のため触らず引き継ぐ。

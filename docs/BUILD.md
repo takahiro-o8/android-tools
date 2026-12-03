@@ -1,10 +1,11 @@
 # ビルド・署名・配布（全アプリ共通）
 
 ## 流れ
-Push（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testDebugUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
-- **通常のPush（mainを含む）**：公開しない。検証済みAPKをActionsの成果物（Artifacts、14日保存）に残す。作業は原則mainで進める。
-- **明示的な公開要求（mainのみ）**：件名が`[release] `で始まるコミットをPush（ビルド対象ファイルに変更があること）、またはActionsのRun workflowで`publish: true`を選ぶ。CLIなら`gh workflow run build.yml --ref main -f publish=true`。全検査を再実行し、成功時だけ正式Releaseへ公開、最新3件を保持する。
-- コードの検証後にGitHub接続だけで公開を要求するときは、`.release-request`に対象mainの直前SHAを1行記録し、`[release] 正式公開`のコミットでPushする。これは公開の意思表示であり、版数・署名設定は変えない。MarkdownだけのPushではCIが起動しない。通常のコミットやDependabotの取り込みは公開要求にしない。
+GitHub Actionsの無料枠を節約するため、通常のPushではビルドを実行しない（`build.yml`のジョブ条件でスキップされランナーを起動しない）。作業中の確認はローカルビルドで行い、必要なときだけGitHub Actionsを使う。各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testDebugUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
+- **通常のPush（mainを含む）**：GitHub Actionsのビルドは起動しない（0分消費）。作業は原則mainでこまめに進め、ローカルでテスト・lint・ビルドを確かめる。
+- **手動の検証ビルド（`workflow_dispatch`、`publish: false`）**：公開せずに検証済みAPKをActionsの成果物（Artifacts、14日保存）に残す。CLIなら`gh workflow run build.yml --ref main -f publish=false`。連続実行時は古い検証ビルドを自動でキャンセルする。
+- **明示的な公開要求（mainのみ）**：件名が`[release] `で始まるコミットをPush（ビルド対象ファイルまたは`.release-request`に変更があること）、またはActionsのRun workflowで`publish: true`を選ぶ。CLIなら`gh workflow run build.yml --ref main -f publish=true`。全検査を実行し、成功時だけ正式Releaseへ公開、最新3件を保持する。
+- コードの検証後にGitHub接続だけで公開を要求するときは、`.release-request`に対象mainの直前SHAを1行記録し、`[release] 正式公開`のコミットでPushする。これは公開の意思表示であり、版数・署名設定は変えない。MarkdownだけのPushではワークフロー自体が起動しない。通常のコミットやDependabotの取り込みは公開要求にしない。
 
 共通Actionが自動で行うこと（どれかに失敗すると公開を止め、前の正式版はそのまま残る）：
 - 単体テストとlintを通す（`quality-checks: false`で一時的に外せるが、外したままにしない）
@@ -70,7 +71,7 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.2
 各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品を含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が単体テスト・lint・ビルドを通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。
 
 ## アプリ側のワークフロー
-各アプリの`build.yml`は、トリガー（`branches: ['**', '!dependabot/**']`と`paths`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
+各アプリの`build.yml`は、トリガー（`branches: ['main']`と`paths`、および`workflow_dispatch`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency`（正式公開は`production-${{ github.ref }}`で`cancel-in-progress: false`、手動検証は`verify-${{ github.ref }}`で`cancel-in-progress: true`、スキップ対象Pushは`skip-${{ github.run_id }}`）・ジョブ条件`if:`（`workflow_dispatch`またはmainの`[release] `コミットのみ実行）を持ち、共通ワークフローを呼ぶだけ。
 
 | 入力 | 内容 |
 |---|---|
