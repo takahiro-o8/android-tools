@@ -32,6 +32,9 @@
 ## Launcher 5.0.0 のホームが起動しない不具合（2026-12-03・済み）
 - 原因: `HomeModel` の init が後ろで宣言した `preview` を初期化前に触り、起動のたびに NullPointerException。[5.0.1](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.1)で修正し、共通部品1.2.1の適用（`theme-contrast`）と一緒に公開。起動の回帰テスト（Robolectric、`StartupTest`）を追加。各アプリでも同様の起動テストを足すと、起動時の落ちを公開前に止められる
 
+## Launcher の不具合（2026-12-03・オーナー報告、修正はGO待ち）
+- アイコンを長押しすると、何もない所を長押ししたときのメニューも出る。原因の見立てと直し方は launcher の`docs/TODO.md`
+
 ## 残作業（この順に）
 
 ### 1. Launcher：済み（5.0.0、2026-12-02）
