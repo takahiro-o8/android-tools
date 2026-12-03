@@ -12,7 +12,7 @@
 
 | アプリ | 正式版 | 作業中 | 状態 |
 |---|---|---|---|
-| [File](https://github.com/takahiro-o8/file) | [1.6.3](https://github.com/takahiro-o8/file/releases/tag/v1.6.3) | compose-refinements | Cのコード実装済み・CI診断中 |
+| [File](https://github.com/takahiro-o8/file) | [1.6.3](https://github.com/takahiro-o8/file/releases/tag/v1.6.3) | compose-refinements | Cの最終CI成功・main反映済み・正式ビルド中 |
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [2.3.2](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2) | `fix-local-summary`・`standard` | F作業中（2026-12-03、別チャット）。端末内モデルで要約が進まない不具合の修正を先に公開し、全面書き直しを1つの版で公開 |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | — | Hilt残改善を別担当へ |
@@ -24,7 +24,7 @@
 
 [作業ブランチのTODO](https://github.com/takahiro-o8/file/blob/compose-refinements/docs/TODO.md)。先行の28516312で画像・印刷・再生・資料整理の検証CI46979468023 attempt 2成功。文字表示・連続PDF・PDF編集Canvas・左右スワイプのCompose化を追加し、旧Viewを撤去。動画SurfaceViewとPDF注釈のグリッド・IME対応EditTextは既存機能のためAndroidViewのまま。起動テストも追加。
 
-- CI47011158437は99件中98件成功。詳細CI47012278685でStartupTestの再生成時にRobolectricの共有ストレージ未登録によりEnvironment.isExternalStorageManager()で配列参照例外が発生すると特定。テスト環境にストレージを登録（d6d1bd8）、権限判定と再生成テストは維持。[最新CI47017754485](https://github.com/takahiro-o8/file/actions/runs/47017754485)の結果を確認し、検査が通るまでmainに反映しない。
+- CI47011158437は99件中98件成功。詳細CI47012278685でStartupTestの再生成時にRobolectricの共有ストレージ未登録によりEnvironment.isExternalStorageManager()で配列参照例外が発生すると特定。テスト環境にストレージを登録（d6d1bd8）、権限判定と再生成テストは維持。[CI47017754485](https://github.com/takahiro-o8/file/actions/runs/47017754485)は単体テスト・lint・署名・版数照合まで成功（app.simple.file、versionCode 24、versionName 1.6.4）。検証済みd6d1bd8をmainへ早送りし、[正式CI47026726656](https://github.com/takahiro-o8/file/actions/runs/47026726656)を起動。正式公開を確認してから文書のみの後続コミットを反映する。
 - 検証済みコードをmainに早送りし、正式APKの署名・アプリID・版数を照合。文書のみのskip ciコミットを先端にすると公開CIが起動しないため、検証済みコードのコミットで公開を起動し、正式公開後に記録を反映する。
 - 完了後はFileのTODOから済んだ項目を除き、DEVLOG・共通表を更新。Cは正式公開まで未完了。
 
@@ -33,7 +33,7 @@
 - A01：Voice MemoryのローカルAPK署名経路。版数基準値の直読を修正し、共通採番・署名前後のAPK照合を実装。テスト鍵・架空APK・オフラインGitHub CLIで旧版拒否、実署名・証明書照合・一時領域削除を確認（[CI47011976323](https://github.com/takahiro-o8/voice-memory/actions/runs/47011976323)成功）。main b69e0e0に反映済み。正式ローカルAPKとblob、workflow_dispatchは用意できず、本番のローカル経路公開は未実施。通常署名CIは2.3.2で成功済み。新しい正式APKは公開していない。
 - A02：Voice Memory旧Secret VOICE_MEMORY_SIGNING_PASSWORDは不要。オーナーが削除できる。新Secretsは保持。
 - A03：mainへの未反映コミットが0のブランチを照合した。削除候補：file/signing-unification、android-tools/signing-unification・signing-cleanup・theme-contrast、launcher/compose-home・compose-datastore・fix-home-start・theme-contrast、voice-memory/signing-unification・sign-local-validation、limitless/theme-contrast、g-widget/theme-contrast。接続ツールにブランチ削除操作がないので未削除。削除直前に再照合する。全main、android-tools/maven、file/compose-refinementsは保持。
-- A04：Launcherの起動テストは5.0.1で公開済み。File起動・再生成・外部ビューアー起動の回帰テスト追加、上記CのCI診断中。共通AGENTS.mdにJVM起動回帰テストを標準化。G widget+・Limitless・Voice Memoryの起動テストは各別担当が実装する。
+- A04：Launcherの起動テストは5.0.1で公開済み。File起動・再生成・外部ビューアー起動の回帰テスト追加、上記Cの最終CI成功・main反映済み。共通AGENTS.mdにJVM起動回帰テストを標準化。G widget+・Limitless・Voice Memoryの起動テストは各別担当が実装する。
 - A05：この引き継ぎを最新状況に整理済み。File公開後に最終更新する。
 
 ## 別担当への引き継ぎ（この担当では個別実装しない）
