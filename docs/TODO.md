@@ -14,7 +14,7 @@
 |---|---|---|---|
 | [File](https://github.com/takahiro-o8/file) | [1.6.3](https://github.com/takahiro-o8/file/releases/tag/v1.6.3) | compose-refinements | Cのコード実装済み・CI診断中 |
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [2.3.2](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2) | — | 要約切替・署名修正済み。F未着手 |
-| [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.1](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.1) | `finish-rest` | 全面移行済み。長押し不具合と小改善を作業中（2026-12-03、別チャット） |
+| [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | — | Hilt残改善を別担当へ |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.1](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1) | — | ClaudeWebSessionTestを別担当へ |
 
@@ -39,8 +39,7 @@
 ## 別担当への引き継ぎ（この担当では個別実装しない）
 
 ### B：Launcher
-**作業中（2026-12-03・GO受領「ランチャー残タスクぜんぶ仕上げちゃおうか」、launcher の`finish-rest`）。下の残りをすべて実施する。**
-[TODO](https://github.com/takahiro-o8/launcher/blob/main/docs/TODO.md)。5.0.0でCompose・DataStore・旧ホーム撤去済み、5.0.1で起動例外修正済み。残り：アイコン長押しと背景メニューの同時発火（Page/Drag.ktで指のconsumeを調整、詳細TODO）、BasicTextField・Sliderのstate API化、setDecorFitsSystemWindowsの新API化、配置JSON保存復元テスト。WallpaperServiceのCanvasと他社ウィジェットのAndroidViewは維持。QUERY_ALL_PACKAGESは既存理由により保持。
+済み（2026-12-03、[5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2)）。アイコン長押しと背景メニューの同時発火を修正（押した所に部品があればページのメニューを出さない`Edits.onItem`）、BasicTextField・Sliderのstate API化、`enableEdgeToEdge`への置き換え、配置JSONの保存・読み込みテスト（Robolectric）。Launcherの`docs/TODO.md`の残作業はなし。WallpaperServiceのCanvas、他社ウィジェットのAndroidView、QUERY_ALL_PACKAGESは既存の判断どおり維持。
 
 ### D：G widget+
 [TODO](https://github.com/takahiro-o8/g-widget/blob/main/docs/TODO.md)。Store・Cache・Net・AutoRefresh・RefreshEngine・Refresher・Progress・Slices・ImagesをHiltの状態・I/Oクラスにする。WidgetProvider/WorkerのDI、本体約200・テスト約80か所を移行。計算のみobjectは維持。RemoteViewsのまま（ADR-0042、Glanceではライト/ダークの画像組を渡せない）。起動回帰テストも整備。
