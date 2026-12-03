@@ -24,7 +24,7 @@
 
 [作業ブランチのTODO](https://github.com/takahiro-o8/file/blob/compose-refinements/docs/TODO.md)。先行の28516312で画像・印刷・再生・資料整理の検証CI46979468023 attempt 2成功。文字表示・連続PDF・PDF編集Canvas・左右スワイプのCompose化を追加し、旧Viewを撤去。動画SurfaceViewとPDF注釈のグリッド・IME対応EditTextは既存機能のためAndroidViewのまま。起動テストも追加。
 
-- CI47011158437は99件中98件成功、StartupTestのcontroller.recreate()がArrayIndexOutOfBoundsExceptionで失敗。4d99caaで詳細スタックトレースを出す設定を追加。[最新CI47012278685](https://github.com/takahiro-o8/file/actions/runs/47012278685)の例外を確認して修正し、検査が通るまでmainに反映しない。
+- CI47011158437は99件中98件成功。詳細CI47012278685でStartupTestの再生成時にRobolectricの共有ストレージ未登録によりEnvironment.isExternalStorageManager()で配列参照例外が発生すると特定。テスト環境にストレージを登録（d6d1bd8）、権限判定と再生成テストは維持。[最新CI47017754485](https://github.com/takahiro-o8/file/actions/runs/47017754485)の結果を確認し、検査が通るまでmainに反映しない。
 - 検証済みコードをmainに早送りし、正式APKの署名・アプリID・版数を照合。文書のみのskip ciコミットを先端にすると公開CIが起動しないため、検証済みコードのコミットで公開を起動し、正式公開後に記録を反映する。
 - 完了後はFileのTODOから済んだ項目を除き、DEVLOG・共通表を更新。Cは正式公開まで未完了。
 
