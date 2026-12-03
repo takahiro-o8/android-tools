@@ -18,13 +18,13 @@
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.1](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.1) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
-| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
+| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.3](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.3) | — | 2026-12-03 4.4.3正式公開完了（Gemini G1/G2・Antigravity A1/A2・Muse自動学習・全サービス接続画面刷新）。検証CI47119918482・正式CI47122159115成功、文書統合済み。新ビルド方式（`247cc37`）切替のみ未適用 |
 
-共通ワークフロー247cc37（明示公開方式）および通常Pushスキップ方式（`templates/workflows/build.yml`、`cdd081a`）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47120258410成功。4アプリすべて通常Pushで `skipped`（ランナー未起動・0分消費：File 47120356866・G widget+ 47120361446・Launcher 47120258838・Voice Memory 47120365247）を確認済み。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
+共通ワークフロー247cc37（明示公開方式）および通常Pushスキップ方式（`templates/workflows/build.yml`、`cdd081a`）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47120258410成功。4アプリすべて通常Pushで `skipped`（ランナー未起動・0分消費：File 47120356866・G widget+ 47120361446・Launcher 47120258838・Voice Memory 47120365247）を確認済み。Limitlessは4.4.3公開完了済みで、新方式（`247cc37`）への切替は次回の着手前または共通側で適用可能。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
 ## 新運用への移行（残り）
 
-- Limitlessは別AIの`auth-ux-overhaul`を維持。その担当が統合前または次の着手前に`templates/workflows/build.yml`と同じ`branches: ['main']`・`concurrency`3系統分離（`verify`のみ`cancel-in-progress: true`）・`jobs.apk.if`（通常Pushスキップ）・`publish`入力・共通SHA（`247cc37`）を適用する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
+- Limitlessは4.4.3の正式公開・main統合まで完了（`auth-ux-overhaul`ブランチは統合済み・削除候補）。残る作業は次回着手前または共通側での `templates/workflows/build.yml`（`247cc37`・通常Pushスキップ・`publish`入力）適用のみ。
 
 ## C：File（完了）
 
