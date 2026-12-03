@@ -34,10 +34,10 @@
 ## A：共通基盤の仕上げ（この担当）
 
 - A01：Voice MemoryのローカルAPK署名経路。版数基準値の直読を修正し、共通採番・署名前後のAPK照合を実装。テスト鍵・架空APK・オフラインGitHub CLIで旧版拒否、実署名・証明書照合・一時領域削除を確認（[CI47011976323](https://github.com/takahiro-o8/voice-memory/actions/runs/47011976323)成功）。main b69e0e0に反映済み。正式ローカルAPKとblob、workflow_dispatchは用意できず、本番のローカル経路公開は未実施。通常署名CIは2.3.2で成功済み。新しい正式APKは公開していない。
-- A02：Voice Memory旧Secret VOICE_MEMORY_SIGNING_PASSWORDは不要。オーナーが削除できる。新Secretsは保持。
+- A02：完了（2026-12-03、オーナー確認）。Voice Memoryの旧Secret VOICE_MEMORY_SIGNING_PASSWORDは削除済み。新Secretsは保持。
 - A03：完了。2026-12-03、オーナーが統合済み18ブランチを削除。全main・android-tools/maven・開発中limitless/auth-ux-overhaulのみ残存を確認。
 - A04：Launcher・Fileの起動回帰テストは正式公開済み（File 1.6.4）。共通AGENTS.mdにJVM起動回帰テストを標準化。Voice Memory 3.0.0も別担当が起動テストを整備済み。Limitless 4.4.2の起動回帰テストも正式公開済み。G widget+ 2.5.3も起動回帰テストを正式公開済み。A04完了。
-- A05：File正式公開後の引き継ぎ・共通表更新済み。C/Aの実装・通常CI・文書整理は完了。残るのはA01の本番ローカル経路未検証とA02の本人操作。
+- A05：File正式公開後の引き継ぎ・共通表更新済み。C/Aの実装・通常CI・文書整理は完了。残るのはA01の本番ローカル経路未検証。
 
 ## 別担当への引き継ぎ（この担当では個別実装しない）
 
@@ -70,5 +70,5 @@
 
 ## オーナーにお願いすること
 
-- Voice Memory旧Secretの削除が未確認。新しい2つのSecretsは変更しない。不要ブランチ18本の削除は完了済み。
+- Voice Memory旧Secretと不要ブランチ18本の削除はオーナー対応済み。新しい2つのSecretsは変更しない。
 - 新署名版のVoice Memoryをまだ入れていなければ、最新の暗号化.vmemをアプリ外に保管してから旧版を削除し、2.3.2を入れて復元する。既に新署名2.3.1を利用しているなら2.3.2は上書き更新できる。
