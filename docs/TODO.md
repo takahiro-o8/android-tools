@@ -22,10 +22,11 @@
 
 共通ワークフロー247cc37（明示公開方式）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47115542500・47115647850成功。各アプリの検証CIはFile 47115731166・Launcher 47115762417・Voice Memory 47115831583・G widget+ 47115861865（結果未確認）。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
-## 新運用への移行（残り）
+## 新運用への移行（作業中）
 
-- 共通のmain直接開発・明示公開方式は反映済み。4アプリの検証CI結果・公開されていないことを確認する。
-- Limitlessは別AIのauth-ux-overhaulを維持。その担当が統合前または次の着手前にテンプレートと同じpublish入力・トリガー・共通SHAを適用し、検証CIを確認する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
+- **作業中（担当：共通基盤・CI節約担当、起点コミット `b394163`）**：オーナーGO（2026-12-03）に基づき、GitHub Actions無料枠の節約のため、通常Pushではビルドを起動せず `[release] ` コミットと手動実行（`workflow_dispatch`）・Dependabotのみ実行する方式へ移行する（手動検証 `publish: false` は `cancel-in-progress: true`）。対象：`android-tools`（ルール・文書・テンプレート）および `file`・`g-widget`・`launcher`・`voice-memory` の `.github/workflows/build.yml`。`limitless` は別AIの `auth-ux-overhaul` 進行中のため触らず引き継ぐ。
+- 直前の4アプリ検証CI（File 47115731166・Launcher 47115762417・Voice Memory 47115831583・G widget+ 47115861865）はすべて成功・新規Release未作成を確認済み。
+- Limitlessは別AIのauth-ux-overhaulを維持。その担当が統合前または次の着手前にテンプレートと同じpublish入力・トリガー・通常Pushスキップ・共通SHAを適用する。既存作業の正式公開を行う場合は新方式で明示公開する。古いブランチは統合・確認後に削除する。
 
 ## C：File（完了）
 
