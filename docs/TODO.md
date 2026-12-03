@@ -18,7 +18,7 @@
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.1](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.1) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
-| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.3](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.3) | main（起点 `7d4f066`） | 2026-12-03 GO着手：Antigravity A2実機成功手順反映＋ウィジェット編集のドラッグ不具合修正・滑らか並べ替え改修 |
+| [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.4](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.4) | — | 2026-12-03 4.4.4正式公開完了（ウィジェット編集の長押しドラッグ修正・ライブ並べ替え滑らか化・Antigravity A2実機成功手順反映）。正式CI47140528017成功、文書統合済み。新ビルド方式（`247cc37`）切替のみ未適用 |
 
 共通ワークフロー247cc37（明示公開方式）および通常Pushスキップ方式（`templates/workflows/build.yml`、`cdd081a`）をFile・Launcher・Voice Memory・G widget+に適用済み。共通検証CI47120258410成功。4アプリすべて通常Pushで `skipped`（ランナー未起動・0分消費：File 47120356866・G widget+ 47120361446・Launcher 47120258838・Voice Memory 47120365247）を確認済み。Limitlessは4.4.3公開完了済みで、新方式（`247cc37`）への切替は次回の着手前または共通側で適用可能。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
