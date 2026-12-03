@@ -20,7 +20,7 @@
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
 
-全アプリはSecrets専用共通ワークフロー0e8de2dを参照。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
+共通ワークフロー247cc37（明示公開方式）への切替中。Limitlessの進行中作業は旧0e8de2dを参照するため、担当AIに切替を引き継ぐ。FileとVoice Memoryの署名鍵変更・再インストールはオーナー承認済み。Fileの旧Secretは本人削除済み。共通テーマ1.2.1は全Compose採用アプリに公開済み。Voice Memoryの要約修正版2.3.2も正式公開済み。既存の公開APKやGit履歴をこの整理では変更しない。完了済みの詳細は各DEVLOG・DECISIONSとReleasesに残す。
 
 ## C：File（完了）
 

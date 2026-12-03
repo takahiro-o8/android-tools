@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apk:
-    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@0e8de2da6a3d2256caaed7374287428338fc2792
+    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@247cc37c39a810ddb06c718928b83a17f72d4049
     with:
       publish: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[release] '))) }}
       app-name: APP_NAME

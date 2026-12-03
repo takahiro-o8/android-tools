@@ -9,4 +9,4 @@ permissions:
 jobs:
   merge:
     if: github.actor == 'dependabot[bot]'
-    uses: takahiro-o8/android-tools/.github/workflows/dependency-update.yml@ac8b8025c48f143a861b9e76519057ac62323ab4
+    uses: takahiro-o8/android-tools/.github/workflows/dependency-update.yml@247cc37c39a810ddb06c718928b83a17f72d4049
