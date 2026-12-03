@@ -13,7 +13,7 @@
 | アプリ | 正式版 | 作業中 | 状態 |
 |---|---|---|---|
 | [File](https://github.com/takahiro-o8/file) | [1.6.3](https://github.com/takahiro-o8/file/releases/tag/v1.6.3) | compose-refinements | Cの最終CI成功・main反映済み・正式ビルド中 |
-| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [2.3.2](https://github.com/takahiro-o8/voice-memory/releases/tag/v2.3.2) | `fix-local-summary`・`standard` | F作業中（2026-12-03、別チャット）。端末内モデルで要約が進まない不具合の修正を先に公開し、全面書き直しを1つの版で公開 |
+| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.0](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.0) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.2](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.2) | — | Hilt残改善を別担当へ |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.1](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.1) | — | ClaudeWebSessionTestを別担当へ |
@@ -47,9 +47,8 @@
 ### E：Limitless
 [TODO](https://github.com/takahiro-o8/limitless/blob/main/docs/TODO.md)。RobolectricでCookieの削除を確認できないため一時除外したClaudeWebSessionTestの原因調査・修復・再有効化。起動回帰テストも整備。
 
-### F：Voice Memory（最後）
-**作業中（2026-12-03・GO受領「ボイスメモリー一度に全部やろう。なおあるべき姿に変えるところは全部直して」「内部モデルに切り替えても進まない件も直して」）。不具合修正は`fix-local-summary`、全面書き直しは`standard`。**
-[TODO](https://github.com/takahiro-o8/voice-memory/blob/main/docs/TODO.md)。準備調査済み、個別コード未着手。4 Activityを単一Activity＋Navigation Compose、Compose/Material3、ViewModel/StateFlow、Hilt、コルーチン、DataStore（既存キー・型・同期スナップショット）、memory.db v6とfeatures.db v2の別DBのままRoom追加型移行。原音・元の文字起こし・要約・暗号化.vmemバックアップ形式・通知・明示的停止・外部送信制約を維持。通常CIとローカル署名の両方を維持。既存テスト、追加の起動回帰・移行互換テスト、共通部品・依存管理・文書の標準化、[旧Issue #1](https://github.com/takahiro-o8/voice-memory/issues/1)の現状照合。外部モデルを必要とする3組のローカル検証も維持。DB・録音を破壊的に作り直さない。
+### F：Voice Memory
+済み（2026-12-03）。2.3.3 で端末内モデルの要約が閲覧中に止まる不具合を修正、[3.0.0](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.0) で標準構成に全面書き直し（Compose・単一Activity・Navigation・ViewModel・Hilt・DataStore・Room・コルーチン・WorkManager・OkHttp・共通部品1.2.1・R8・起動テスト・DB移行テスト）。残り（object の Hilt 化、DB/バックアップ内 JSON の kotlinx.serialization 化）は voice-memory の`docs/TODO.md`。設定の写し（store/Stores・SnapshotPrefs）は Launcher と同じものなので、共通部品ライブラリへ移す候補。
 
 ## 各アプリの移行で毎回やること
 - File 1.6.0・Limitless 4.2.0/4.3.0 の進め方が手本（ウィジェットのGlance化はLimitlessの`docs/DECISIONS.md`。Glanceは入れ子10段まで）：外から開かれる入口は`activity-alias`で名前を保つ、SharedPreferencesは`SharedPreferencesMigration`で同じキーのままDataStoreへ、画面を直接触るRobolectricテストはViewModelのテストへ置き換え（`SavedStateHandle(route = …)`は`navigation-testing`）、手作りのビューはまず`AndroidView`
