@@ -1,5 +1,5 @@
 name: Production APK build
-description: 署名済みAPKをビルド・検証し、mainでは正式Releaseに公開して3件を保持する。ブランチでは検証だけ行いAPKを成果物として残す。
+description: 署名済みAPKをビルド・検証し、mainの明示的な要求時のみ正式Releaseに公開して3件を保持する。通常は検証済みAPKを成果物に残す。
 inputs:
   app-name:
     description: APK display name
@@ -32,8 +32,8 @@ inputs:
     description: アプリIDを変更したときの旧ID（カンマ区切り）。旧IDの公開版を版数の比較から外す
     default: ''
   publish:
-    description: true なら正式Releaseに公開する（main用）。false ならビルドと検証だけ行い、APKをActionsの成果物に残す
-    default: 'true'
+    description: true なら正式Releaseに公開する（mainの明示的な要求）。false ならビルドと検証だけ行い、APKをActionsの成果物に残す
+    default: 'false'
   quality-checks:
     description: true なら単体テストとlintに通らないと先へ進まない
     default: 'true'

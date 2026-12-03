@@ -2,8 +2,9 @@
 
 ## 流れ
 Push（アプリ本体・ビルド設定が変わったときだけ。Markdownだけの変更では走らない）→ 各アプリの`build.yml`が共通ワークフロー`.github/workflows/android-app.yml`を呼ぶ → `actions/build`が単体テスト（`testDebugUnitTest`）・lint（`lintRelease`）・`assembleRelease` → 既存の固定鍵で署名 → 検証 →
-- **main**：正式Releaseに公開し、最新3件より古いReleaseを削除する。本文には前回の正式版からのコミットの1行目が「変更内容」として載る。
-- **main以外のブランチ**：公開しない。検証済みのAPKがその実行の成果物（Artifacts、14日保存）に残る。書き直しなど作業途中のものはブランチで進める。
+- **通常のPush（mainを含む）**：公開しない。検証済みAPKをActionsの成果物（Artifacts、14日保存）に残す。作業は原則mainで進める。
+- **明示的な公開要求（mainのみ）**：件名が`[release] `で始まるコミットをPush（ビルド対象ファイルに変更があること）、またはActionsのRun workflowで`publish: true`を選ぶ。CLIなら`gh workflow run build.yml --ref main -f publish=true`。全検査を再実行し、成功時だけ正式Releaseへ公開、最新3件を保持する。
+- コードの検証後にGitHub接続だけで公開を要求するときは、`.release-request`に対象mainの直前SHAを1行記録し、`[release] 正式公開`のコミットでPushする。これは公開の意思表示であり、版数・署名設定は変えない。MarkdownだけのPushではCIが起動しない。通常のコミットやDependabotの取り込みは公開要求にしない。
 
 共通Actionが自動で行うこと（どれかに失敗すると公開を止め、前の正式版はそのまま残る）：
 - 単体テストとlintを通す（`quality-checks: false`で一時的に外せるが、外したままにしない）
@@ -45,7 +46,7 @@ defaultConfig {
 2. Git外の開発環境で `python3 scripts/generate-new-app-signing-txt.py --repo OWNER/NEWAPP --application-id APP_ID --alias APP_ALIAS --output /安全な場所/新規ディレクトリ` を実行する（JDKのkeytoolが必要）。生成したBase64とパスワードのTXTはオーナーに安全に渡し、公開証明書SHA-256を記録する。
 3. オーナーが Settings → Secrets and variables → Actions → New repository secret で、生成された2件のSecretを登録する。
 4. テンプレートのAPP_NAME、APP_ALIAS、APP_APPLICATION_ID、APP_CERT_SHA256、APP_KEYSTORE_BASE64_SECRET、APP_KEYSTORE_PASSWORD_SECRETと共通ワークフローのSHAを確定する。
-5. 署名検証済みのブランチをmainへ反映する。通常のpushから正式APKを公開する。既存アプリの鍵は新規生成しない。
+5. mainで署名付き検証を行い、完成時に明示的な公開要求を出す。既存アプリの鍵は新規生成しない。
 
 ## 共通部品ライブラリ
 このリポジトリの`library/`。テーマ・Google Sans・設定画面の部品・停止の記録（`core`）と、ウィジェットの文字の共通仕様（`core-widget`、Glance）。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない）。
@@ -66,7 +67,7 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.2
 `Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。
 
 ## ライブラリの自動更新
-各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品を含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が単体テスト・lint・ビルドを通したら自動で取り込み、正式ビルドを起動する。
+各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品を含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が単体テスト・lint・ビルドを通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。
 
 ## アプリ側のワークフロー
 各アプリの`build.yml`は、トリガー（`branches: ['**', '!dependabot/**']`と`paths`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency: production-${{ github.ref }}`（`cancel-in-progress: false`）を持ち、共通ワークフローを呼ぶだけ。
@@ -77,12 +78,13 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.2
 | `key-alias` | 鍵のエイリアス。Secretで渡すときは空にしてSecret `KEY_ALIAS` |
 | `expected-certificate` | 固定した署名証明書SHA-256 |
 | `signing-mode` | `properties`（標準）か`env` |
-| `quality-checks` | 単体テストとlint（標準は`true`） |
+| `quality-checks` | 単体テストとlint（標準は`true`、正式公開時は必須） |
+| `publish` | 明示的な公開要求（標準`false`、main以外からの公開は不可） |
 | `retired-application-ids` | アプリIDを変えたときの旧ID。旧IDの公開版を版数の比較から外す |
 
 Secrets：`KEYSTORE_BASE64`・`KEYSTORE_PASSWORD`（必須）、`KEY_PASSWORD`・`KEY_ALIAS`（既存アプリで必要な場合のみ）。
 
-共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。
+共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。新方式は呼び出し側の`publish`入力と`.release-request`パス・`workflow_dispatch`入力もテンプレートに合わせる。
 
 ## ローカルでのビルド（AIの開発環境）
 Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。下の1〜3は`bash scripts/setup-local-build.sh`で一度に済む（このリポジトリを取得して実行。できた`~/android-env/g.sh`をアプリのリポジトリの中で`gradle`の代わりに使う）。

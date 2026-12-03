@@ -10,13 +10,12 @@
 | Limitless | AIサービス・通信量などの利用枠をウィジェットに出す | [Releases](https://github.com/takahiro-o8/limitless/releases/latest) |
 | G widget+ | スプレッドシート・ドキュメント・PDF・画像・ウェブページをウィジェットに出す | [Releases](https://github.com/takahiro-o8/g-widget/releases/latest) |
 | File | ファイル管理・ビューアー | [Releases](https://github.com/takahiro-o8/file/releases/latest) |
-| LinkAutoDL | 共有したリンクのファイルを自動でダウンロード | [Releases](https://github.com/takahiro-o8/link-auto-dl/releases/latest) |
 | Voice Memory | 録音と文字起こし・要約（端末内で処理） | [Releases](https://github.com/takahiro-o8/voice-memory/releases/latest) |
 
 アプリのリポジトリは非公開なので、リンクを開くにはGitHubにログインしておく。
 
 ## Obtainiumで全アプリを自動更新する
-1. GitHubで個人アクセストークン（Fine-grained）を作る。対象リポジトリは上の6つ、権限は「Contents: Read-only」だけ。
+1. GitHubで個人アクセストークン（Fine-grained）を作る。対象リポジトリは上の5つ、権限は「Contents: Read-only」だけ。
 2. Obtainiumの設定 →「GitHub」の「Personal Access Token」に貼る。
 3. Obtainiumで「アプリを追加」→ 上の各リポジトリのURL（例：`https://github.com/takahiro-o8/launcher`）を入れて追加する。
 4. 以後、正式版が公開されるとObtainiumが通知し、そのまま更新できる。

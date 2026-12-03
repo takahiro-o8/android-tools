@@ -1,5 +1,5 @@
-# 全アプリ共通：署名済みAPKをビルド・検証し、mainなら正式Releaseに公開する再利用ワークフロー。
-# main以外のブランチでは公開せず、APKをActionsの成果物として残す。
+# 全アプリ共通：署名済みAPKをビルド・検証し、mainの明示的な公開要求だけ正式Releaseに公開する。
+# 通常のPushは検証のみ。APKをActionsの成果物として残す。
 # 各アプリの .github/workflows/build.yml から、このファイルをコミットSHAで固定して呼ぶ。
 # 呼び出し側は permissions に id-token: write を付ける（このワークフロー自身のコミットを調べるため）。
 # 使い方は docs/BUILD.md。
@@ -38,6 +38,10 @@ on:
         description: アプリIDを変更したときの旧ID（カンマ区切り）
         type: string
         default: ''
+      publish:
+        description: mainの明示的な正式公開要求
+        type: boolean
+        default: false
       quality-checks:
         description: 単体テストとlintに通らないと公開しない
         type: boolean
@@ -56,6 +60,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
+      - name: 正式公開の条件を確認
+        if: inputs.publish && (github.ref != 'refs/heads/main' || !inputs.quality-checks)
+        run: |
+          echo '::error::正式公開にはmainと全品質検査が必要です'
+          exit 1
       - name: この共通ワークフロー自身のコミットを調べる
         id: tools
         shell: bash
@@ -96,5 +105,5 @@ jobs:
           key-password: ${{ secrets.KEY_PASSWORD }}
           expected-certificate: ${{ inputs.expected-certificate }}
           retired-application-ids: ${{ inputs.retired-application-ids }}
-          publish: ${{ github.ref == 'refs/heads/main' }}
+          publish: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
           quality-checks: ${{ inputs.quality-checks }}

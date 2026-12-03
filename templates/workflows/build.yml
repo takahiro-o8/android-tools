@@ -6,6 +6,8 @@ on:
     branches: ['**', '!dependabot/**']
     paths:
       - 'app/src/main/**'
+      - 'app/src/test/**'
+      - '.release-request'
       - 'app/build.gradle.kts'
       - 'app/proguard-rules.pro'
       - 'build.gradle.kts'
@@ -16,6 +18,11 @@ on:
       - 'version.properties'
       - '.github/workflows/build.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 正式公開する（mainのみ）
+        type: boolean
+        default: false
 permissions:
   contents: write
   id-token: write
@@ -26,6 +33,7 @@ jobs:
   apk:
     uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@0e8de2da6a3d2256caaed7374287428338fc2792
     with:
+      publish: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[release] '))) }}
       app-name: APP_NAME
       application-id: APP_APPLICATION_ID
       key-alias: APP_ALIAS

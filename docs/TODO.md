@@ -1,10 +1,10 @@
 # 引き継ぎ・残作業（2026-12-03）
 
-初めに共通 [AGENTS.md](../AGENTS.md)・[BUILD.md](BUILD.md) と対象アプリのAGENTS・README・SPEC・TODO・DEVLOG・DECISIONSを読む。実機確認はオーナーが適宜行うので、個別の実機確認項目を残作業に列挙しない。複数AIが同じアプリを同時編集しない。CI検証成功後にmainへ早送りして正式Releaseを確認する。
+初めに共通 [AGENTS.md](../AGENTS.md)・[BUILD.md](BUILD.md) と対象アプリのAGENTS・README・SPEC・TODO・DEVLOG・DECISIONSを読む。実機確認はオーナーが適宜行うので、個別の実機確認項目を残作業に列挙しない。複数AIが同じアプリを同時編集しない。原則main直接開発・通常Pushは検証のみ・完成時に明示的に公開要求（AGENTS.md・BUILD.md）。
 
 ## オーナーの最新担当指示
 
-2026-12-03 最新指示「EとDの開発開始して」により、E・Dの個別開発を開始する。作業ブランチは Limitless `fix-session-tests`、G widget+ `hilt-migration`。以下は以前の担当分けの記録。
+2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。共通基盤の公開条件変更を順次適用中。以下は以前の担当分けの記録。
 
 このチャットでは **C（Fileの残改善）→A（共通基盤の仕上げ）** のみ進める。B（Launcher個別不具合・改善）・D（G widget+ Hilt化）・E（Limitlessテスト修復）・F（Voice Memory全面標準化）は別チャット・別AIに引き継ぐ。Fは最後。個別開発のGOは担当ごとに最新指示を確認する。共通基盤の署名経路の修正のみVoice Memoryで実施したが、録音・画面・保存処理は未変更。
 
@@ -15,7 +15,7 @@
 | アプリ | 正式版 | 作業中 | 状態 |
 |---|---|---|---|
 | [File](https://github.com/takahiro-o8/file) | [1.6.4](https://github.com/takahiro-o8/file/releases/tag/v1.6.4) | — | C完了（正式公開・文書統合済み） |
-| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.0](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.0) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
+| [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.1](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.1) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
 | [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 全面移行済み。残作業なし（2026-12-03、5.0.2で長押し不具合・新API置き換え・配置JSONテスト） |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.2](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.2) | auth-ux-overhaul | 2026-12-03 GO着手：Gemini(G1+G2)・Antigravity(A1+A2)・Muse認証改善と全サービス接続画面・説明の全面改修 |
@@ -30,9 +30,9 @@
 
 - A01：Voice MemoryのローカルAPK署名経路。版数基準値の直読を修正し、共通採番・署名前後のAPK照合を実装。テスト鍵・架空APK・オフラインGitHub CLIで旧版拒否、実署名・証明書照合・一時領域削除を確認（[CI47011976323](https://github.com/takahiro-o8/voice-memory/actions/runs/47011976323)成功）。main b69e0e0に反映済み。正式ローカルAPKとblob、workflow_dispatchは用意できず、本番のローカル経路公開は未実施。通常署名CIは2.3.2で成功済み。新しい正式APKは公開していない。
 - A02：Voice Memory旧Secret VOICE_MEMORY_SIGNING_PASSWORDは不要。オーナーが削除できる。新Secretsは保持。
-- A03：2026-12-03 13時台にmainへの未反映コミットがないことを再照合。削除候補：file/compose-refinements・signing-unification、android-tools/signing-cleanup・signing-unification・theme-contrast、launcher/compose-datastore・compose-home・finish-rest・fix-home-start・theme-contrast、voice-memory/fix-local-summary・sign-local-validation・signing-unification・standard、limitless/theme-contrast、g-widget/theme-contrast。接続ツールに削除操作がなく未削除。別担当の作業再開の可能性もあるため削除直前に再照合し、全main・android-tools/mavenは保持。
+- A03：完了。2026-12-03、オーナーが統合済み18ブランチを削除。全main・android-tools/maven・開発中limitless/auth-ux-overhaulのみ残存を確認。
 - A04：Launcher・Fileの起動回帰テストは正式公開済み（File 1.6.4）。共通AGENTS.mdにJVM起動回帰テストを標準化。Voice Memory 3.0.0も別担当が起動テストを整備済み。Limitless 4.4.2の起動回帰テストも正式公開済み。G widget+ 2.5.3も起動回帰テストを正式公開済み。A04完了。
-- A05：File正式公開後の引き継ぎ・共通表更新済み。C/Aの実装・通常CI・文書整理は完了。残るのはA01の本番ローカル経路未検証とA02/A03の本人操作。
+- A05：File正式公開後の引き継ぎ・共通表更新済み。C/Aの実装・通常CI・文書整理は完了。残るのはA01の本番ローカル経路未検証とA02の本人操作。
 
 ## 別担当への引き継ぎ（この担当では個別実装しない）
 
@@ -50,7 +50,7 @@
 
 ## 各アプリの移行で毎回やること
 - File 1.6.0・Limitless 4.2.0/4.3.0 の進め方が手本（ウィジェットのGlance化はLimitlessの`docs/DECISIONS.md`。Glanceは入れ子10段まで）：外から開かれる入口は`activity-alias`で名前を保つ、SharedPreferencesは`SharedPreferencesMigration`で同じキーのままDataStoreへ、画面を直接触るRobolectricテストはViewModelのテストへ置き換え（`SavedStateHandle(route = …)`は`navigation-testing`）、手作りのビューはまず`AndroidView`
-- `.github/workflows/build.yml`：トリガーを`branches: ['**', '!dependabot/**']`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）
+- `.github/workflows/build.yml`：トリガーを`branches: ['**', '!dependabot/**']`、`permissions`に`id-token: write`、`uses:`を最新の共通基盤のSHAに（`tools-ref`は不要）、`publish`の明示条件と`.release-request`パスをテンプレートから反映
 - `.github/dependabot.yml`と`.github/workflows/dependencies.yml`（`templates/`から）
 - Kotlinの版はComposeのプラグイン2.4.21で決める。compileSdkは37.2（Compose BOM 2026.11のため）
 - 共通部品：`CrashLog.install`、`AppTheme`、設定画面に`CrashLogSection`。アプリ内のテーマ設定は廃止
@@ -65,5 +65,5 @@
 
 ## オーナーにお願いすること
 
-- Voice Memory旧Secretの削除が未確認。新しい2つのSecretsは変更しない。必要ならGitHubのブランチ画面で上記削除候補を再確認して削除。
+- Voice Memory旧Secretの削除が未確認。新しい2つのSecretsは変更しない。不要ブランチ18本の削除は完了済み。
 - 新署名版のVoice Memoryをまだ入れていなければ、最新の暗号化.vmemをアプリ外に保管してから旧版を削除し、2.3.2を入れて復元する。既に新署名2.3.1を利用しているなら2.3.2は上書き更新できる。

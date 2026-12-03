@@ -63,8 +63,8 @@ test -n "$apk" && test -s "$apk" || { echo "::error::Release APK not found"; exi
 tools="$ANDROID_HOME/build-tools/37.0.0"
 "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
 grep -Fqi "$approved" "$RUNNER_TEMP/apk-signature.txt" || { echo "::error::APK signing certificate mismatch"; exit 1; }
-if [ "${PUBLISH:-true}" != "true" ]; then
-  # ブランチでの検証ビルド：公開済み版との関係まで確かめ、APKは成果物として残す。
+if [ "${PUBLISH:-false}" != "true" ]; then
+  # 通常の検証ビルド：公開済み版との関係まで確かめ、APKは成果物として残す。
   python3 .android-tools/scripts/verify-release-lineage.py \
     --candidate "$apk" --aapt "$tools/aapt" \
     --expected-package "$EXPECTED_APP_ID" \

@@ -1,4 +1,4 @@
-# 全アプリ共通：Dependabot のライブラリ更新を検査し、通れば自動で取り込んで正式ビルドを走らせる再利用ワークフロー。
+# 全アプリ共通：Dependabot のライブラリ更新を検査し、通れば自動で取り込んで検証ビルドを走らせる再利用ワークフロー。
 # 各アプリの .github/workflows/dependencies.yml から呼ぶ（docs/BUILD.md）。
 name: ライブラリ更新の自動取り込み（共通）
 on:
@@ -24,7 +24,7 @@ jobs:
         run: |
           tasks=(":app:testDebugUnitTest" ":app:lintDebug" ":app:assembleDebug")
           if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
-      - name: 取り込んで正式ビルドを開始
+      - name: 取り込んで検証ビルドを開始
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
@@ -32,4 +32,4 @@ jobs:
           set -euo pipefail
           gh pr merge "$PR_URL" --squash --delete-branch
           # GITHUB_TOKEN による取り込みでは push のワークフローが動かないため、明示的に起動する
-          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=false
