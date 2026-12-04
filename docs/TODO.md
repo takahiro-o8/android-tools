@@ -16,7 +16,7 @@
 |---|---|---|---|
 | [File](https://github.com/takahiro-o8/file) | [1.6.4](https://github.com/takahiro-o8/file/releases/tag/v1.6.4) | — | C完了（正式公開・文書統合済み） |
 | [Voice Memory](https://github.com/takahiro-o8/voice-memory) | [3.0.1](https://github.com/takahiro-o8/voice-memory/releases/tag/v3.0.1) | — | 標準構成へ全面書き直し済み（2026-12-03）。残りは object の Hilt 化と保存 JSON の kotlinx.serialization 化（voice-memory の TODO） |
-| [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | `main`直接開発（AI・起点`8bf67a4`） | 2026-12-04 着手：ホームのアイコン・ウィジェットを動かせない／削除が効かないことがある不具合の洗い出しと修正 |
+| [Launcher](https://github.com/takahiro-o8/launcher) | [5.0.2](https://github.com/takahiro-o8/launcher/releases/tag/v5.0.2) | — | 2026-12-04：ホームの移動・削除の不具合を修正しmainへ（`5036afd`、ADR-0061）。正式公開（`[release]`）はオーナーの承認待ち：承認後、mainで Run workflow `publish: true` か `[release] ` コミットで公開 |
 | [G widget+](https://github.com/takahiro-o8/g-widget) | [2.5.3](https://github.com/takahiro-o8/g-widget/releases/tag/v2.5.3) | — | D完了：最終検証CI47108787289・正式CI47111854364成功、文書統合済み |
 | [Limitless](https://github.com/takahiro-o8/limitless) | [4.4.5](https://github.com/takahiro-o8/limitless/releases/tag/v4.4.5) | — | 2026-12-03 4.4.5正式公開完了（フロート名称表示・自動位置調整・更新間隔・Chrome版Antigravity対応・見本枠ずれ修正・Antigravity公式アイコン・`/5h`/`/w`統一・90%超丁度値調整・新ビルド方式`247cc37`移行）。通常PushスキップCI47253739873・正式CI47256751699成功、文書統合済み |
 
