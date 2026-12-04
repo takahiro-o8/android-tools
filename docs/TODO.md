@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- 2026-12-04 共通基盤の整理（オーナーGO「すすめて」2026-12-04）：①文書の掃除と未使用経路の削除 → ②ビルドの一元化（共通Gradleプラグイン・版の一覧・wrapper・android-toolsのDependabot・自動取り込みの検査を公開時と同じに）→ ③共通部品の追加（設定の写し・ダイアログ・角丸メニュー〔方式2b〕・セグメント／スライダー行）。対象は android-tools と全5アプリ。各アプリは最後に1回ずつ正式公開する。起点：android-tools 762a3d2、launcher c11005c、limitless 42adf8a、voice-memory 31d2552、g-widget 873ceeb、file c79173d。
+- 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160、Limitless 47c5fc9、Voice Memory bd7fef6、File ecb9ff6）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。G widget+ は新しい共通ワークフロー（07f60ec）での検証ビルドも成功。**残り：5アプリの正式公開**（この開発環境の安全確認で公開の実行が止められたため、オーナーの「公開して」待ち）。公開は各アプリで `gh workflow run build.yml --ref main -f publish=true`。
 
 ## アプリ一覧
 
@@ -21,6 +21,8 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
+- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）が Launcher・Limitless・Voice Memory にある。保存の形を変えないことをテストで確かめてから1ファイルずつ。
+- 各アプリの `SegmentedButton` 直書き（File・Limitless・Launcher・Voice Memory に5〜6か所ずつ）は共通部品の `ChoiceRow` と同じ見た目。画面を触るときに置き換える。
 
 ## オーナーにお願いすること
 
