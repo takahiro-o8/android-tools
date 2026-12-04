@@ -25,9 +25,6 @@ inputs:
   expected-certificate:
     description: Pinned SHA-256 fingerprint of approved signing certificate
     required: true
-  signing-mode:
-    description: properties or env
-    default: properties
   retired-application-ids:
     description: アプリIDを変更したときの旧ID（カンマ区切り）。旧IDの公開版を版数の比較から外す
     default: ''
@@ -100,19 +97,23 @@ runs:
           exit 1
         fi
         echo "build=true" >> "$GITHUB_OUTPUT"
+    - name: SDK・JDKの版を読む（android-sdk.properties）
+      id: sdk
+      if: steps.preflight.outputs.build == 'true'
+      shell: bash
+      run: bash "${{ github.action_path }}/sdk.sh" "${{ github.action_path }}/../../android-sdk.properties" >> "$GITHUB_OUTPUT"
     - uses: actions/setup-java@v4
       if: steps.preflight.outputs.build == 'true'
       with:
         distribution: temurin
-        java-version: '21'
+        java-version: ${{ steps.sdk.outputs.jdk }}
     - uses: android-actions/setup-android@v3
       if: steps.preflight.outputs.build == 'true'
       with:
-        packages: 'platform-tools platforms;android-37.0 platforms;android-37.2 build-tools;37.0.0'
+        packages: ${{ steps.sdk.outputs.packages }}
+    # Gradle の版は各アプリの gradle/wrapper/gradle-wrapper.properties（Dependabotが更新）
     - uses: gradle/actions/setup-gradle@v4
       if: steps.preflight.outputs.build == 'true'
-      with:
-        gradle-version: '9.9.3'
     - shell: bash
       if: steps.preflight.outputs.build == 'true'
       env:
@@ -122,12 +123,12 @@ runs:
         KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
         KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
         KEY_PASSWORD: ${{ inputs.key-password }}
-        SIGNING_MODE: ${{ inputs.signing-mode }}
         EXPECTED_CERT: ${{ inputs.expected-certificate }}
         EXPECTED_APP_ID: ${{ inputs.expected-application-id }}
         RETIRED_APPLICATION_IDS: ${{ inputs.retired-application-ids }}
         PUBLISH: ${{ inputs.publish }}
         QUALITY_CHECKS: ${{ inputs.quality-checks }}
+        BUILD_TOOLS: ${{ steps.sdk.outputs.build_tools }}
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
       run: bash "${{ github.action_path }}/build.sh"

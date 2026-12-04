@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "android-tools-library"
-include(":core", ":core-widget")
+include(":core", ":core-widget", ":core-prefs", ":gradle-plugin")

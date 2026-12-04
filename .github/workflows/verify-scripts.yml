@@ -8,6 +8,7 @@ on:
       - '.github/workflows/verify-scripts.yml'
       - '.github/workflows/android-app.yml'
       - 'templates/**'
+      - 'android-sdk.properties'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,3 +26,5 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests
           bash -n actions/build/build.sh
+          bash -n actions/build/sdk.sh
+          bash actions/build/sdk.sh android-sdk.properties

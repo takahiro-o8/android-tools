@@ -21,46 +21,40 @@ approved=$(sha256sum "$RUNNER_TEMP/signing.der" | cut -d' ' -f1)
 if [ "${approved,,}" != "${EXPECTED_CERT,,}" ]; then
   echo "::error::Certificate differs from approved signing identity"; exit 1
 fi
-if [ "${SIGNING_MODE:-properties}" = env ]; then
-  export AI_USAGE_KEYSTORE_FILE="$ks"
-  export ANDROID_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
-  export ANDROID_KEY_ALIAS="$KEY_ALIAS"
-  export ANDROID_KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-else
-  export SIGNING_FILE="$ks"
-  python3 - <<'PY'
+export SIGNING_FILE="$ks"
+python3 - <<'PY'
 import os
 from pathlib import Path
 def esc(s):
-    if '\n' in s or '\r' in s: raise ValueError("Newlines not permitted in signing properties")
-    return ''.join('\\' + c if c in '\\ =:#!' else c for c in s)
+  if '\n' in s or '\r' in s: raise ValueError("Newlines not permitted in signing properties")
+  return ''.join('\\' + c if c in '\\ =:#!' else c for c in s)
 p = {"storeFile": os.environ["SIGNING_FILE"],
-     "storePassword": os.environ["KEYSTORE_PASSWORD"],
-     "keyAlias": os.environ["KEY_ALIAS"],
-     "keyPassword": os.environ.get("KEY_PASSWORD") or os.environ["KEYSTORE_PASSWORD"]}
+   "storePassword": os.environ["KEYSTORE_PASSWORD"],
+   "keyAlias": os.environ["KEY_ALIAS"],
+   "keyPassword": os.environ.get("KEY_PASSWORD") or os.environ["KEYSTORE_PASSWORD"]}
 Path("keystore.properties").write_text(''.join(k+'='+esc(v)+'\n' for k,v in p.items()))
 PY
-fi
+BUILD_TOOLS="${BUILD_TOOLS:?build-tools version is required}"
+test -f gradlew || { echo "::error::Gradle wrapper (gradlew) がありません。docs/BUILD.md の手順で追加してください"; exit 1; }
 # Version selection uses verified published APK history, never GITHUB_RUN_NUMBER.
 version_file="$RUNNER_TEMP/next-apk-version.txt"
 python3 .android-tools/scripts/next-release-version.py \
   --repo "$GH_REPO" --expected-package "$EXPECTED_APP_ID" \
-  --aapt "$ANDROID_HOME/build-tools/37.0.0/aapt" --module "$MODULE" > "$version_file"
+  --aapt "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" --module "$MODULE" > "$version_file"
 mapfile -t release_version < "$version_file"
 test "${#release_version[@]}" -eq 2 || { echo "::error::Invalid version selection output"; exit 1; }
 export CI_VERSION_CODE="${release_version[0]}"
 export CI_VERSION_NAME="${release_version[1]}"
-export AI_USAGE_VERSION_CODE="$CI_VERSION_CODE"
 echo "Assembling $APP_NAME $CI_VERSION_NAME ($CI_VERSION_CODE)"
 tasks=(":$MODULE:assembleRelease")
 if [ "${QUALITY_CHECKS:-true}" = "true" ]; then
   # 公開の前に単体テストとlintを通す（失敗したら公開しない）。
   tasks=(":$MODULE:testDebugUnitTest" ":$MODULE:lintRelease" "${tasks[@]}")
 fi
-if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
+bash ./gradlew "${tasks[@]}" --no-daemon
 apk=$(find "$MODULE/build/outputs/apk/release" -name '*.apk' -type f | head -1)
 test -n "$apk" && test -s "$apk" || { echo "::error::Release APK not found"; exit 1; }
-tools="$ANDROID_HOME/build-tools/37.0.0"
+tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
 "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
 grep -Fqi "$approved" "$RUNNER_TEMP/apk-signature.txt" || { echo "::error::APK signing certificate mismatch"; exit 1; }
 if [ "${PUBLISH:-false}" != "true" ]; then

@@ -33,7 +33,7 @@
 - 途中でリソース切れ・切断などで止まっても作業が失われないよう、1画面・1機能など小さな区切りごとにこまめにmainへコミット・Pushする。途中退避は`WIP:`コミット（公開指示なし）でよい。誤った変更は修正コミットまたはrevertで戻す。履歴を書き換えたり強制Pushしない。
 - 区切りごとにPushする：着手したとき、公開したとき、方針を決めたとき、作業を中断・延期したとき、オーナーに確認を頼んだとき。待たずに、その場でそのアプリの`docs/`と、このリポジトリの`docs/TODO.md`（進み具合の表・作業中の担当・残作業・オーナーにお願いすること）を更新する。
 - 作業を中断するときは、`docs/TODO.md`に「どのコミットまで済み、次に何をするか」を書く。先送り・見送りにしたものは、理由と再開の手順（対象・進め方・注意点）を残す。「あとで」とだけ書かない。
-- 作業環境の手順もリポジトリに置く（ローカルビルドは`scripts/setup-local-build.sh`と[docs/BUILD.md](docs/BUILD.md)）。
+- 作業環境の手順もリポジトリに置く（ローカルビルドは`scripts/setup-local-build.sh`と[docs/BUILD.md](docs/BUILD.md#ローカルでのビルドaiの開発環境)）。
 - 鍵・パスワード・トークン・個人データは残さない（下の「実装」のとおり）。
 - 報告では「ビルド成功」と「実機で動作確認済み」を区別し、確かめた範囲だけを書く。APKは添付済みのReleaseページのリンクで案内する。
 
@@ -41,10 +41,10 @@
 - `README.md`：何をするアプリか、入れ方
 - `AGENTS.md`：共通ルールへのリンクとアプリ固有の事項。`CLAUDE.md`は`AGENTS.md`への案内1行
 - `docs/SPEC.md`：今の仕様（機能・設定・利用者との約束）
-- `docs/TODO.md`：残作業（済んだものは消す）。オーナーは実機確認を適宜行うため、通常の実機確認項目や確認待ちを残作業・TODOに列挙しない。必要な開発上の検証・移行条件は保持し、実機確認の事実とビルド結果は区別して報告する。
+- `docs/TODO.md`：残作業（済んだものは消す。版数やCIの実行番号は書かない：正式版はReleasesが正）。オーナーは実機確認を適宜行うため、通常の実機確認項目や確認待ちを残作業・TODOに列挙しない。必要な開発上の検証・移行条件は保持し、実機確認の事実とビルド結果は区別して報告する。
 - `docs/DEVLOG.md`：作業ログ（新しい順）
 - `docs/DECISIONS.md`：判断の記録
-- 変更履歴は別に持たない。コミットの1行目がReleaseの「変更内容」に自動で載るので、1行目は利用者から見た変更を日本語で書く。
+- 変更履歴（CHANGELOG・RELEASE_NOTES など）は持たない。コミットの1行目がReleaseの「変更内容」に自動で載るので、1行目は利用者から見た変更を日本語で書く。署名・配布の手順は共通の[docs/BUILD.md](docs/BUILD.md)にあるので、アプリ側に配布の文書を作らない（Secretsの名前などアプリ固有の値は`AGENTS.md`）。
 
 ## 配布（詳細は[docs/BUILD.md](docs/BUILD.md)）
 - GitHub Actionsの無料枠を節約するため、通常のPush（`WIP:`や途中区切りを含む）ではビルドを起動しない。作業中の確認はローカル環境（[docs/BUILD.md](docs/BUILD.md#ローカルでのビルドaiの開発環境)）で単体テスト・lint・ビルドを実行する。
@@ -63,7 +63,8 @@
 - 状態：ViewModel + StateFlow。依存の受け渡しはHilt。非同期処理はコルーチン（スレッドを直接扱わない）。
 - 保存：設定はDataStore、構造のあるデータはRoom、JSONはkotlinx.serialization。
 - 通信はOkHttp、画像の読み込みはCoil、定期・バックグラウンド処理はWorkManager、自作ウィジェットはGlance。
-- 共通部品ライブラリ（`app.simple:core`、[docs/BUILD.md](docs/BUILD.md#共通部品ライブラリ)）のテーマ・設定部品・停止の記録を使う。複数のアプリで同じものが要るときは、アプリに書かずにライブラリへ足す。
+- ビルド設定の共通部分（SDK・JDK・版数・署名・R8）は共通Gradleプラグイン`app.simple.android-app`に任せ、アプリには固有の設定だけを書く（[docs/BUILD.md](docs/BUILD.md#共通gradleプラグイン)）。SDK・JDKの版は[android-sdk.properties](android-sdk.properties)だけで決める。Gradleの版は各リポジトリのwrapper。
+- 共通部品ライブラリ（`app.simple:core`ほか、[docs/BUILD.md](docs/BUILD.md#共通部品ライブラリ)）のテーマ・設定部品・ダイアログ・メニュー・停止の記録・設定の写しを使う。複数のアプリで同じものが要るときは、アプリに書かずにライブラリへ足す。
 - 外部ライブラリは自由に使ってよい。広く使われ、保守されているものを選ぶ。
 - 画面・ウィジェット・フォントは[docs/DESIGN.md](docs/DESIGN.md)に従う。
 - 鍵・パスワード・トークン・メール本文・個人データをGit・ログ・チャットに出さない。オーナーの個人名をコード・アプリ名・証明書・資料に入れない。
@@ -71,5 +72,5 @@
 
 ## この共通基盤を変えるとき
 - 各アプリは共通ワークフローをコミットSHAで、共通部品ライブラリを版番号で固定して使っている。共通側を変えたら、各アプリの参照を更新し、実際のビルド結果を確かめる。
-- ローカル確認：`python3 -m unittest discover -s scripts/tests`、`bash -n actions/build/build.sh`。ライブラリはActionsの「共通部品ライブラリ」で検査される。
+- ローカル確認：`python3 -m unittest discover -s scripts/tests`、`bash -n actions/build/build.sh`、`bash actions/build/sdk.sh android-sdk.properties`。共通部品・共通Gradleプラグインは`library/`で`g.sh test lintRelease assembleRelease :gradle-plugin:build`（Actionsの「共通部品ライブラリ」でも検査される）。共通部品・プラグインを変えたら、公開前にアプリ1つ以上でローカルビルドして確かめる（BUILD.md「ローカルでのビルド」の5）。
 - 判断の記録は[docs/DECISIONS.md](docs/DECISIONS.md)。

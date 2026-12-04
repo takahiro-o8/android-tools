@@ -3,3 +3,4 @@ __pycache__/
 library/.gradle/
 library/build/
 library/*/build/
+library/local.properties

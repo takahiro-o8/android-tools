@@ -1,0 +1,37 @@
+# 共通基盤の Dependabot 更新を検査し、通れば自動で取り込む。
+# 共通部品の版（library/version.properties）は上げないので、取り込んでも共通部品は公開されない。各アプリは自分の Dependabot で依存を最新にする。
+# 共通ワークフロー（actions）の更新は、各アプリが uses: の SHA を上げたときに反映される（docs/BUILD.md）。
+name: 共通基盤の更新の自動取り込み
+on:
+  pull_request:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: SDK・JDKの版を読む（android-sdk.properties）
+        id: sdk
+        run: bash actions/build/sdk.sh android-sdk.properties >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.sdk.outputs.jdk }}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ${{ steps.sdk.outputs.packages }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: 共通スクリプトと共通部品の検査
+        run: |
+          python3 -m unittest discover -s scripts/tests
+          bash -n actions/build/build.sh
+          library/gradlew -p library test lintRelease assembleRelease :gradle-plugin:build --no-daemon
+      - name: 取り込む
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge "$PR_URL" --squash --delete-branch

@@ -5,22 +5,13 @@ plugins {
 
 android {
     namespace = "app.simple.core"
-    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
-        minSdk = 34
         consumerProguardFiles("consumer-rules.pro")
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures { compose = true }
     publishing { singleVariant("release") { withSourcesJar() } }
 }
 
-kotlin {
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21) }
-}
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
@@ -30,6 +21,15 @@ dependencies {
     api("androidx.compose.foundation:foundation")
     api("androidx.compose.material:material-icons-core")
     testImplementation("junit:junit:4.13.2")
+}
+
+val sdk = rootProject.extra["sdk"] as java.util.Properties
+fun sdk(key: String): String = sdk.getProperty(key).trim()
+android {
+    compileSdk { version = release(sdk("COMPILE_SDK").toInt()) { minorApiLevel = sdk("COMPILE_SDK_MINOR").toInt() } }
+    buildToolsVersion = sdk("BUILD_TOOLS")
+    defaultConfig { minSdk = sdk("MIN_SDK").toInt() }
+    JavaVersion.toVersion(sdk("JDK")).let { compileOptions { sourceCompatibility = it; targetCompatibility = it } }
 }
 
 apply(from = rootProject.file("publish.gradle.kts"))

@@ -21,20 +21,39 @@ APKはZIPに入れずReleaseに直接添付される。失敗の原因はGitHub 
 - `versionCode`は「`VERSION_CODE`」と「公開済みの最大値+1」の大きい方。GitHubの実行番号は使わない。
 - APK名は`アプリ名-x.y.z.apk`、Release名は`アプリ名 x.y.z`、タグは`vx.y.z`。
 
-Gradle側はCIから版数を上書きできるようにしておく。
+版数の読み取り（CIの上書き・version.properties）と署名は共通Gradleプラグインが行う（下の「共通Gradleプラグイン」）。
+
+## 共通Gradleプラグイン
+全アプリのビルド設定の共通部分は、このリポジトリの`library/gradle-plugin`（プラグインID `app.simple.android-app`）にまとめてある。アプリ側にはアプリ固有の設定と依存だけを書く。
+- SDK・JDKの版：リポジトリ直下の[android-sdk.properties](../android-sdk.properties)の値をプラグインに埋め込む（compileSdk・targetSdk・minSdk・buildTools・Java）。共通Action・自動取り込み・共通部品・ローカル準備も同じファイルを読む。**SDKを上げるときはこのファイルだけを書き換え**、`library/version.properties`を上げてプラグインを公開し、各アプリのプラグインの版と共通ワークフローのSHAを更新する。
+- 版数：CIの`CI_VERSION_CODE`・`CI_VERSION_NAME`があればそれ、無ければ`version.properties`。
+- 配布版の署名：ルートの`keystore.properties`（`storeFile`/`storePassword`/`keyAlias`/`keyPassword`。CIがSecretsから作る。Gitに入れない）。無ければデバッグ鍵（手元の確認用。CIは証明書を照合するので公開されない）。
+- 配布版はR8で縮小（`proguard-android-optimize.txt`と、あれば`proguard-rules.pro`）。Compose有効。単体テストはAndroidのリソースを使え、失敗時は例外を全部表示する。
+- アプリの`android { }`に書いた値はプラグインより優先される。
 
 ```kotlin
-defaultConfig {
-    applicationId = "com.example.yourapp" // 既存アプリでは変更禁止
-    minSdk = 34
-    versionCode = providers.environmentVariable("CI_VERSION_CODE").orNull?.toInt()
-        ?: versionProps.getProperty("VERSION_CODE").toInt()
-    versionName = providers.environmentVariable("CI_VERSION_NAME").orNull
-        ?: versionProps.getProperty("VERSION_NAME")
+// settings.gradle.kts の pluginManagement.repositories と dependencyResolutionManagement.repositories の両方
+maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
+
+// ルートの build.gradle.kts
+plugins {
+    id("com.android.application") version "…" apply false
+    id("app.simple.android-app") version "1.3.0" apply false
+}
+
+// app/build.gradle.kts
+plugins {
+    id("com.android.application")
+    id("app.simple.android-app")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+android {
+    namespace = "com.example.yourapp"
+    defaultConfig { applicationId = "com.example.yourapp" } // 既存アプリでは変更禁止
 }
 ```
 
-リリース署名はルートの`keystore.properties`（`storeFile`/`storePassword`/`keyAlias`/`keyPassword`、Gitに入れない）を読む。
+Gradleの版は各リポジトリのGradle wrapper（`gradlew`と`gradle/wrapper/`、Dependabotが更新）で決まる。共通Actionはwrapperが無いと止まる。
 
 ## 署名鍵
 - **標準方式**：アプリごとに独立した鍵を用意し、GitHub Actions SecretsにBase64化した鍵とパスワードを登録する。PKCS12/JKSをGitに置かない。公開証明書のSHA-256とアプリIDはビルド定義に固定する。
@@ -43,32 +62,34 @@ defaultConfig {
 - Secretsの値はGitHubの画面・APIから読み出せない。推測しない。登録用ファイル・鍵・パスワードをGit・ログに出さない。
 
 ## 新規アプリの立ち上げ
-1. 非公開リポジトリを作り、[templates/workflows/build.yml](../templates/workflows/build.yml)をコピーする。[templates/version.properties](../templates/version.properties)・[templates/gitignore.example](../templates/gitignore.example)・[templates/AGENTS.md](../templates/AGENTS.md)も使う。
+1. 非公開リポジトリを作り、[templates/workflows/build.yml](../templates/workflows/build.yml)をコピーする。[templates/version.properties](../templates/version.properties)・[templates/gitignore.example](../templates/gitignore.example)・[templates/AGENTS.md](../templates/AGENTS.md)・Dependabotの2ファイルも使う。Gradle wrapperを入れ、ビルド設定は上の「共通Gradleプラグイン」の形にする。
 2. Git外の開発環境で `python3 scripts/generate-new-app-signing-txt.py --repo OWNER/NEWAPP --application-id APP_ID --alias APP_ALIAS --output /安全な場所/新規ディレクトリ` を実行する（JDKのkeytoolが必要）。生成したBase64とパスワードのTXTはオーナーに安全に渡し、公開証明書SHA-256を記録する。
 3. オーナーが Settings → Secrets and variables → Actions → New repository secret で、生成された2件のSecretを登録する。
 4. テンプレートのAPP_NAME、APP_ALIAS、APP_APPLICATION_ID、APP_CERT_SHA256、APP_KEYSTORE_BASE64_SECRET、APP_KEYSTORE_PASSWORD_SECRETと共通ワークフローのSHAを確定する。
 5. mainで署名付き検証を行い、完成時に明示的な公開要求を出す。既存アプリの鍵は新規生成しない。
 
 ## 共通部品ライブラリ
-このリポジトリの`library/`。テーマ・Google Sans・設定画面の部品・停止の記録（`core`）と、ウィジェットの文字の共通仕様（`core-widget`、Glance）。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない）。
-
-アプリ側の設定：
+このリポジトリの`library/`。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない。全部品と共通Gradleプラグインが同じ版）。
+- `core`：テーマ（`AppTheme`）・Google Sans・設定画面の部品（`Section`・`SwitchRow`・`ChoiceRow`・`Note`）・停止の記録（`CrashLog`・`CrashLogSection`）・ダイアログ（`MessageDialog`・`ConfirmDialog`・`TextInputDialog`・`ChoiceDialog`・`ProgressDialog`）・角の丸いメニュー（`AppDropdownMenu`・`MenuShape`）
+- `core-prefs`：DataStoreをメモリ上の写しとして同期で読み書きする`SnapshotStore`（SharedPreferencesの形の`SnapshotPrefs`）。以前のSharedPreferencesを同じ名前・同じキーで移したアプリで、ウィジェット・受け手・サービスなど同期で読む処理に使う。画面は`data`のFlowから作る
+- `core-widget`：ウィジェットの文字の共通仕様（Glance）
+- `gradle-plugin`：共通Gradleプラグイン（上）
 
 ```kotlin
-// settings.gradle.kts の dependencyResolutionManagement.repositories
-maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
-
 // app/build.gradle.kts
-implementation("app.simple:core:1.1.0")
-implementation("app.simple:core-widget:1.1.0") // 自作ウィジェットがあるアプリだけ
+implementation("app.simple:core:1.3.0")
+implementation("app.simple:core-prefs:1.3.0")  // 設定の写しを使うアプリだけ
+implementation("app.simple:core-widget:1.3.0") // 自作ウィジェットがあるアプリだけ
 ```
 
-KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.21）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。Compose BOM 2026.11以降は`compileSdk { version = release(37) { minorApiLevel = 2 } }`（37.2）が必要。
+KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose`）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。`core`はCompose BOMとMaterial 3を`api`で渡す。
 
-`Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。
+`Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。複数のアプリで同じ部品が要るときは、アプリに書かずにここへ足す。
 
 ## ライブラリの自動更新
-各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品を含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が単体テスト・lint・ビルドを通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。
+各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品・共通Gradleプラグイン・Gradle wrapperを含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が正式公開と同じ検査（単体テスト・`lintRelease`・R8を含む配布版ビルド）を通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。
+
+このリポジトリ自身も`.github/dependabot.yml`で、共通部品の依存・wrapperと共通ワークフローが使うGitHub Actionsを毎月更新する（`dependabot-merge.yml`が検査して取り込む）。共通部品の版は上げないので公開はされない。共通ワークフローの更新は各アプリが`uses:`のSHAを上げたときに反映される。
 
 ## アプリ側のワークフロー
 各アプリの`build.yml`は、トリガー（`branches: ['main']`と`paths`、および`workflow_dispatch`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency`（正式公開は`production-${{ github.ref }}`で`cancel-in-progress: false`、手動検証は`verify-${{ github.ref }}`で`cancel-in-progress: true`、スキップ対象Pushは`skip-${{ github.run_id }}`）・ジョブ条件`if:`（`workflow_dispatch`またはmainの`[release] `コミットのみ実行）を持ち、共通ワークフローを呼ぶだけ。
@@ -78,7 +99,6 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose` 2.4.2
 | `app-name` / `application-id` | APK名に使う名前 / 変えないアプリID（必須） |
 | `key-alias` | 鍵のエイリアス。Secretで渡すときは空にしてSecret `KEY_ALIAS` |
 | `expected-certificate` | 固定した署名証明書SHA-256 |
-| `signing-mode` | `properties`（標準）か`env` |
 | `quality-checks` | 単体テストとlint（標準は`true`、正式公開時は必須） |
 | `publish` | 明示的な公開要求（標準`false`、main以外からの公開は不可） |
 | `retired-application-ids` | アプリIDを変えたときの旧ID。旧IDの公開版を版数の比較から外す |
@@ -88,9 +108,9 @@ Secrets：`KEYSTORE_BASE64`・`KEYSTORE_PASSWORD`（必須）、`KEY_PASSWORD`�
 共通ワークフローは`id-token: write`で自分自身のコミットを調べ、同じコミットの`actions/`と`scripts/`を使う。共通側を変えたら、各アプリの`uses:`の`@SHA`だけを新しいSHAに更新する。更新しない限り、各アプリの動きは変わらない。新方式は呼び出し側の`publish`入力と`.release-request`パス・`workflow_dispatch`入力もテンプレートに合わせる。
 
 ## ローカルでのビルド（AIの開発環境）
-Actionsを待たずに確かめたいときは、開発環境にGradleとAndroid SDKを入れてビルドできる。下の1〜3は`bash scripts/setup-local-build.sh`で一度に済む（このリポジトリを取得して実行。できた`~/android-env/g.sh`をアプリのリポジトリの中で`gradle`の代わりに使う）。
-1. Gradle（`services.gradle.org`）と`commandlinetools`（`dl.google.com`）を取得し、`sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"`。
+Actionsを待たずに確かめたいときは、開発環境にAndroid SDKを入れてビルドできる。`bash scripts/setup-local-build.sh`（このリポジトリを取得して実行）で下の1〜3が済み、`~/android-env/g.sh`をアプリのリポジトリの中で`gradlew`の代わりに使う。
+1. `commandlinetools`（`dl.google.com`）を取得し、[android-sdk.properties](../android-sdk.properties)の`SDK_PACKAGES`を入れる。Gradleは各リポジトリのwrapperが取得する。
 2. Maven Centralが429を返す環境では、`~/.gradle/init.d/`の初期化スクリプトでGoogleのミラー（`https://maven-central.storage-download.googleapis.com/maven2/`）を先に使う。リポジトリには入れない。
-3. 日本語のファイル名を扱うテストがあるので、ロケールはUTF-8（`LC_ALL=C.UTF-8`）にする。メモリが少ない環境では`--no-daemon --max-workers=2`。
-4. CIと同じ確認：`gradle :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。配布版の確認だけなら、使い捨ての`keystore.properties`でデバッグ鍵を指す（コミットしない）。
-
+3. 日本語のファイル名を扱うテストがあるので、ロケールはUTF-8（`LC_ALL=C.UTF-8`）にする。
+4. CIと同じ確認：`g.sh :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`。メモリが8GB程度の環境では`--no-daemon -Pkotlin.compiler.execution.strategy=in-process`を付け、テストとビルドを分けて実行する（まとめるとGradleが落ちることがある）。`keystore.properties`が無ければデバッグ鍵で署名される。
+5. 共通部品を公開前に試すときは、`library/`で`g.sh publishAllPublicationsToLocalRepository`を実行し、`~/.gradle/init.d/`に`library/build/repo`をリポジトリとして足す初期化スクリプトを置く（試し終えたら消す）。

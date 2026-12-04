@@ -1,5 +1,5 @@
 # 全アプリ共通：Dependabot のライブラリ更新を検査し、通れば自動で取り込んで検証ビルドを走らせる再利用ワークフロー。
-# 各アプリの .github/workflows/dependencies.yml から呼ぶ（docs/BUILD.md）。
+# 各アプリの .github/workflows/dependencies.yml から呼ぶ（docs/BUILD.md）。検査は正式公開と同じ（単体テスト・lintRelease・R8を含む配布版ビルド）。
 name: ライブラリ更新の自動取り込み（共通）
 on:
   workflow_call:
@@ -10,20 +10,26 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: takahiro-o8/android-tools
+          path: .android-tools
+          sparse-checkout: |
+            android-sdk.properties
+            actions/build/sdk.sh
+      - name: SDK・JDKの版を読む（android-sdk.properties）
+        id: sdk
+        run: bash .android-tools/actions/build/sdk.sh .android-tools/android-sdk.properties >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ steps.sdk.outputs.jdk }}
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-37.0 platforms;android-37.2 build-tools;37.0.0'
+          packages: ${{ steps.sdk.outputs.packages }}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.9.3'
-      - name: 単体テスト・lint・ビルド（署名なし）
-        run: |
-          tasks=(":app:testDebugUnitTest" ":app:lintDebug" ":app:assembleDebug")
-          if [ -f gradlew ]; then bash ./gradlew "${tasks[@]}" --no-daemon; else gradle "${tasks[@]}" --no-daemon; fi
+      - name: 単体テスト・lint・配布版ビルド（署名はデバッグ鍵）
+        run: bash ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --no-daemon
       - name: 取り込んで検証ビルドを開始
         env:
           GH_TOKEN: ${{ github.token }}

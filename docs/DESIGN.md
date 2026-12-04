@@ -7,6 +7,7 @@
 - 2〜5段階程度の選択は1行のセグメントボタン。トグルはPixel風の色付きスイッチ。連続値はスライダー。
 - 操作できる領域は48dp以上。アイコンだけの操作には読み上げ名を付ける。状態（選択・押下・無効・エラー）を色だけで表さない。
 - 内蔵ビューアー・権限の案内・エラー・処理中の画面も対象。同じ機能の見た目は共通のコードにまとめる。
+- ダイアログ（お知らせ・確認・入力・選択・進み具合）は共通部品の`MessageDialog`・`ConfirmDialog`・`TextInputDialog`・`ChoiceDialog`・`ProgressDialog`を使う。メニューは標準の`DropdownMenu`ではなく共通部品の`AppDropdownMenu`（角20dp。自前で描くメニューも`MenuShape`）。入力欄・スナックバー・ツールチップまで丸くなるので、テーマの`shapes.extraSmall`は変えない。
 
 ## フォント
 - PixelのGoogle Sans（`google-sans`）を優先し、無い端末は標準のsans-serif（共通部品の`AppTypography`）。独自フォントは同梱しない。
@@ -21,5 +22,6 @@
 
 ## 設定と表示の整合性
 - 画面はDataStore・RoomのFlowから作り、保存した値がそのまま表示に反映されるようにする（表示の側で値を持ち続けない）。
+- ウィジェット・受け手・サービス・毎フレームの描画など同期で設定を読む処理は、共通部品`core-prefs`の`SnapshotStore`（DataStoreのメモリ上の写し）を使い、アプリごとに同じ仕組みを作らない。
 - 時間のかかる取得はViewModelのコルーチンで行い、設定が変わったら前の取得を取り消す（`collectLatest`・`flatMapLatest`など）。
 - ウィジェットごとの設定画面には、どのウィジェットに保存されるかを表示する。
