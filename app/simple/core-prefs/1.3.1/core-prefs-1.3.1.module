@@ -1,0 +1,124 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.simple",
+    "module": "core-prefs",
+    "version": "1.3.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.datastore",
+          "module": "datastore-preferences",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-prefs-1.3.1.aar",
+          "url": "core-prefs-1.3.1.aar",
+          "size": 24124,
+          "sha512": "0c6e8223405136f5e4fa707a451c24297b5163810d7454a1f270fca606b9d9f267c89a85662a073e95f012491377bc6a56daef1b7818205a1243254b89631823",
+          "sha256": "11760fc3b9cd958b9b2aeddea1ac06698b3bdf144a0e3a478837ba99c26e6888",
+          "sha1": "ed231ac5c431bedf412c992cd3bbb2bc7fbedcb1",
+          "md5": "859fc889cedbfc9f345f1c4c38b81b97"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.datastore",
+          "module": "datastore-preferences",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-prefs-1.3.1.aar",
+          "url": "core-prefs-1.3.1.aar",
+          "size": 24124,
+          "sha512": "0c6e8223405136f5e4fa707a451c24297b5163810d7454a1f270fca606b9d9f267c89a85662a073e95f012491377bc6a56daef1b7818205a1243254b89631823",
+          "sha256": "11760fc3b9cd958b9b2aeddea1ac06698b3bdf144a0e3a478837ba99c26e6888",
+          "sha1": "ed231ac5c431bedf412c992cd3bbb2bc7fbedcb1",
+          "md5": "859fc889cedbfc9f345f1c4c38b81b97"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "core-prefs-1.3.1-sources.jar",
+          "url": "core-prefs-1.3.1-sources.jar",
+          "size": 4873,
+          "sha512": "9a060f79c12e35cb2d4b853b386693a94bb2819ef93a2b44d0e0384f43cc74ab298ba06eca9a544ab01d1b45e7b72ebe9c0aaa4ff2f047be420c0f18be38b54f",
+          "sha256": "3cc301fa69b110dbc431f900bec9c333bdf45c6608ab4d35bc06fce0ff9c543f",
+          "sha1": "cd87881d5825bca3fc41e6cc1c94d43a2403d1da",
+          "md5": "a3b06f245b29ef09c6b818e63eb23739"
+        }
+      ]
+    }
+  ]
+}
