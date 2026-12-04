@@ -32,7 +32,7 @@ concurrency:
 jobs:
   apk:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[release] '))
-    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@247cc37c39a810ddb06c718928b83a17f72d4049
+    uses: takahiro-o8/android-tools/.github/workflows/android-app.yml@07f60ecffb114266f65fe7c0ef43268fdd4e1f32
     with:
       publish: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[release] '))) }}
       app-name: APP_NAME
