@@ -38,7 +38,7 @@ maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
 // ルートの build.gradle.kts
 plugins {
     id("com.android.application") version "…" apply false
-    id("app.simple.android-app") version "1.3.0" apply false
+    id("app.simple.android-app") version "1.3.1" apply false
 }
 
 // app/build.gradle.kts
@@ -77,9 +77,9 @@ Gradleの版は各リポジトリのGradle wrapper（`gradlew`と`gradle/wrapper
 
 ```kotlin
 // app/build.gradle.kts
-implementation("app.simple:core:1.3.0")
-implementation("app.simple:core-prefs:1.3.0")  // 設定の写しを使うアプリだけ
-implementation("app.simple:core-widget:1.3.0") // 自作ウィジェットがあるアプリだけ
+implementation("app.simple:core:1.3.1")
+implementation("app.simple:core-prefs:1.3.1")  // 設定の写しを使うアプリだけ
+implementation("app.simple:core-widget:1.3.1") // 自作ウィジェットがあるアプリだけ
 ```
 
 KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose`）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。`core`はCompose BOMとMaterial 3を`api`で渡す。

@@ -1,0 +1,33 @@
+package app.simple.gradle
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import java.io.File
+import java.nio.file.Files
+
+class AndroidAppPluginTest {
+    private val root = File("/work/app")
+
+    @Test fun absoluteStoreFileIsKept() {
+        // CI は RUNNER_TEMP の絶対パスを書く(1.3.0 はルートとつなげてしまい、CIの署名が失敗した)
+        assertEquals(File("/home/runner/work/_temp/production-keystore"), resolveFrom(root, "/home/runner/work/_temp/production-keystore"))
+    }
+
+    @Test fun relativeStoreFileIsFromTheRoot() {
+        assertEquals(File(root, "release.jks"), resolveFrom(root, "release.jks"))
+    }
+
+    @Test fun propertiesAreReadAsUtf8AndRequiredKeysChecked() {
+        val f = Files.createTempFile("keystore", ".properties").toFile()
+        try {
+            f.writeText("storePassword=パス word\\=1\nkeyAlias= app \n", Charsets.UTF_8)
+            val p = readProperties(f)
+            assertEquals("パス word=1", p.required("storePassword"))
+            assertEquals("app", p.required("keyAlias"))
+            assertThrows(IllegalStateException::class.java) { p.required("keyPassword") }
+        } finally {
+            f.delete()
+        }
+    }
+}

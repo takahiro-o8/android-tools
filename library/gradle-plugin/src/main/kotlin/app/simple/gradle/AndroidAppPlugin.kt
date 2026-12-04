@@ -48,7 +48,7 @@ class AndroidAppPlugin : Plugin<Project> {
         android.buildFeatures.compose = true
         val release = if (signing != null) {
             android.signingConfigs.create("release").apply {
-                storeFile = File(root, signing.required("storeFile"))
+                storeFile = resolveFrom(root, signing.required("storeFile"))
                 storePassword = signing.required("storePassword")
                 keyAlias = signing.required("keyAlias")
                 keyPassword = signing.required("keyPassword")
@@ -80,3 +80,7 @@ internal fun readProperties(file: File): Properties =
 
 internal fun Properties.required(key: String): String =
     getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: error("$key がありません")
+
+/** keystore.properties の storeFile：絶対パス(CIが書く)はそのまま、相対パスはルートから。`File(root, 絶対パス)` はつなげてしまうので使わない。 */
+internal fun resolveFrom(root: File, path: String): File = File(path).let { if (it.isAbsolute) it else File(root, path) }
+

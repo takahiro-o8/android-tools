@@ -94,8 +94,9 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - **バージョンカタログは入れない**：検討したが、各アプリの依存はDependabotが毎月まとめて最新にしているので版はそろっていく。共有のカタログを配るとDependabotが追えない形になるため見送り。構造の重複（上のプラグイン）だけを取り除く。
 - **自動取り込みの検査を公開時と同じに**：`lintDebug`・`assembleDebug`で取り込んでいたため、公開時に初めてR8や`lintRelease`で失敗する恐れがあった。`lintRelease`・`assembleRelease`に変更。
 - **android-tools自身のDependabot**：共通部品の依存・wrapperと、共通ワークフローが使うGitHub Actionsを毎月更新し、検査に通れば自動で取り込む（共通部品の版は上げないので公開はされない）。
-- **共通部品1.3.0**：Launcher・Voice Memoryで1文字も違わないコピーだった設定の写し（SnapshotPrefs・PrefsValues・Storesの中身）を`core-prefs`の`SnapshotStore`に。File・Voice Memoryで別々に書いていたダイアログを`core`に（Voice Memoryは「押したら閉じる」使い方の薄い包みだけ残す）。メニューの角丸（2026-12-04 オーナー選択の方式2b：角20dpの`AppDropdownMenu`、`shapes.extraSmall`は変えない）。LimitlessのSettingsFileは同じ役割だがAPIが違うため、置き換えはLimitlessのTODOへ。
+- **共通部品1.3.0（署名の不具合を直した1.3.1を使う）**：Launcher・Voice Memoryで1文字も違わないコピーだった設定の写し（SnapshotPrefs・PrefsValues・Storesの中身）を`core-prefs`の`SnapshotStore`に。File・Voice Memoryで別々に書いていたダイアログを`core`に（Voice Memoryは「押したら閉じる」使い方の薄い包みだけ残す）。メニューの角丸（2026-12-04 オーナー選択の方式2b：角20dpの`AppDropdownMenu`、`shapes.extraSmall`は変えない）。LimitlessのSettingsFileは同じ役割だがAPIが違うため、置き換えはLimitlessのTODOへ。
 - **未使用の経路の削除**：共通Actionの`signing-mode: env`（どのアプリも未使用、Limitlessの旧名`AI_USAGE_*`の名残）、Voice Memoryの`sign-local.yml`・`verify-local-sign.yml`（開発環境でビルドしたAPKを検査なしで公開する別経路、本番未使用）。
 - **文書**：TODOは未完了だけ・版数やCI番号を書かない。CHANGELOG・RELEASE_NOTES・アプリごとの配布文書（Launcher RELEASE.md、Limitless SIGNING.md）を削除し、アプリ固有の値はAGENTS.mdへ。
 - 実機確認はオーナーが行う。各アプリはローカルで単体テスト・lint・配布版ビルドを通し、公開済みAPKとアプリID・権限・部品・同梱ファイルが同じことを確かめてから正式公開する。
 
+- 1.3.0 の共通Gradleプラグインは、CIが書く keystore.properties の絶対パスをルートとつなげてしまい、G widget+ の検証ビルドで署名に失敗した（公開はされていない）。1.3.1 で修正し、単体テストと、絶対パスの鍵での配布版ビルドで確認。
