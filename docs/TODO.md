@@ -2,6 +2,9 @@
 
 初めに共通 [AGENTS.md](../AGENTS.md)・[BUILD.md](BUILD.md) と対象アプリのAGENTS・README・SPEC・TODO・DEVLOG・DECISIONSを読む。実機確認はオーナーが適宜行うので、個別の実機確認項目を残作業に列挙しない。複数AIが同じアプリを同時編集しない。原則main直接開発・通常PushはCIスキップ（ローカル検証）・完成時に明示的に公開要求（AGENTS.md・BUILD.md）。
 
+## GO待ち(2026-12-04)
+- メニューの角丸: Launcher の空き場所の長押しメニューが標準 DropdownMenu(角 4dp)で角ばっている(オーナー報告)。オーナーが方式 2b を選択: 共通部品 `app.simple:core` に角丸 20dp のメニュー部品を追加し、各アプリの `DropdownMenu` を置き換える(`shapes.extraSmall` を変えると入力欄・スナックバー・ツールチップまで丸くなるため不採用)。Launcher の該当は HomeScreen・Overlays・ClearListScreen・WallpaperScreen の 4 か所。着手はオーナーの GO 後
+
 ## オーナーの最新担当指示
 
 2026-12-03 最新指示：個人開発で同じアプリの同時改修をしないため、原則main一本へ移行する。またGitHub Actions無料枠の節約のため、通常Pushではビルドを起動せず `[release] ` コミットと手動実行（`workflow_dispatch`）・Dependabotのみ実行する方式へ移行する（手動検証 `publish: false` は `cancel-in-progress: true`）。E・Dは完了。Limitlessの進行中 `auth-ux-overhaul` は担当AIが完了させ、統合前または次の着手前に新しいビルド方式へ移行する（他AIのコードは編集しない）。File・Launcher・Voice Memory・G widget+のmainには適用済み。以下は以前の担当分けの記録。
