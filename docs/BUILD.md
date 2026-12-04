@@ -89,7 +89,7 @@ KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose`）で
 ## ライブラリの自動更新
 各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品・共通Gradleプラグイン・Gradle wrapperを含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が正式公開と同じ検査（単体テスト・`lintRelease`・R8を含む配布版ビルド）を通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。
 
-このリポジトリ自身も`.github/dependabot.yml`で、共通部品の依存・wrapperと共通ワークフローが使うGitHub Actionsを毎月更新する（`dependabot-merge.yml`が検査して取り込む）。共通部品の版は上げないので公開はされない。共通ワークフローの更新は各アプリが`uses:`のSHAを上げたときに反映される。
+このリポジトリ自身も`.github/dependabot.yml`で、共通部品の依存・wrapperと共通ワークフローが使うGitHub Actionsを毎月更新する（`dependabot-merge.yml`が検査して取り込む）。共通部品の版は上げないので公開はされない。共通ワークフローの更新は各アプリが`uses:`のSHAを上げたときに反映される。SHAを上げたら、まず1つのアプリで手動の検証ビルド（`publish: false`）を通してから他のアプリへ広げる。
 
 ## アプリ側のワークフロー
 各アプリの`build.yml`は、トリガー（`branches: ['main']`と`paths`、および`workflow_dispatch`）・`permissions`（`contents: write`と`id-token: write`）・`concurrency`（正式公開は`production-${{ github.ref }}`で`cancel-in-progress: false`、手動検証は`verify-${{ github.ref }}`で`cancel-in-progress: true`、スキップ対象Pushは`skip-${{ github.run_id }}`）・ジョブ条件`if:`（`workflow_dispatch`またはmainの`[release] `コミットのみ実行）を持ち、共通ワークフローを呼ぶだけ。
