@@ -13,18 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: SDK・JDKの版を読む（android-sdk.properties）
         id: sdk
         run: bash actions/build/sdk.sh android-sdk.properties >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ steps.sdk.outputs.jdk }}
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: ${{ steps.sdk.outputs.packages }}
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: 共通スクリプトと共通部品の検査
         run: |
           python3 -m unittest discover -s scripts/tests
