@@ -23,6 +23,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
 - Launcher：GO待ち（2026-12-05）。検索バーのマイクが動かない件の直し方の案と、全体点検で見つかった不具合・変な動作の候補19件。詳細は launcher の docs/TODO.md。
+- Limitless：GO待ち（2026-12-05）。PayPay 利用制限の解消のため、ユーザー補助サービスおよびフロートの自動位置調整を廃止する（案A）。詳細は limitless の docs/TODO.md。
 - 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）が Launcher・Limitless・Voice Memory にある。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 - 各アプリの `SegmentedButton` 直書き（File・Limitless・Launcher・Voice Memory に5〜6か所ずつ）は共通部品の `ChoiceRow` と同じ見た目。画面を触るときに置き換える。
 
