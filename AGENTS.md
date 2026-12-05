@@ -46,7 +46,8 @@
 
 ## 資料の基本セット（全アプリ同じ）
 - `README.md`：何をするアプリか、入れ方
-- `AGENTS.md`：共通ルールへのリンクとアプリ固有の事項。`CLAUDE.md`は`AGENTS.md`への案内1行
+- `AGENTS.md`：読む順（共通ルール→全アプリの引き継ぎメモ→このアプリの`docs/`）とアプリ固有の事項
+- 各AIが最初に読む入口ファイル `CLAUDE.md`（Claude）・`GEMINI.md`（Gemini）・`.github/copilot-instructions.md`（GitHub Copilot）：同じ文面で、読む順（共通ルール→全アプリの引き継ぎメモ→そのリポジトリの`AGENTS.md`）だけを書く。ルールは書き足さない（2026-12-05 オーナー指示）。Codex・Cursor などは`AGENTS.md`を直接読む
 - `docs/SPEC.md`：今の仕様（機能・設定・利用者との約束）
 - `docs/TODO.md`：残作業（済んだものは消す。版数やCIの実行番号は書かない：正式版はReleasesが正）。オーナーは実機確認を適宜行うため、通常の実機確認項目や確認待ちを残作業・TODOに列挙しない。必要な開発上の検証・移行条件は保持し、実機確認の事実とビルド結果は区別して報告する。
 - `docs/DEVLOG.md`：作業ログ（新しい順）
