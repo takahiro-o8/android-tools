@@ -5,6 +5,7 @@
 ## 作業中
 
 - 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160、Limitless 47c5fc9、Voice Memory bd7fef6、File ecb9ff6）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。G widget+ は新しい共通ワークフロー（07f60ec）での検証ビルドも成功。**残り：5アプリの正式公開**。2026-12-05朝に5本とも公開を始めたが、オーナーの指示でリソース節約のため途中で止めた（公開されていない。約7分×5本を使用）。公開はリソースの確認（AGENTS.md）をとってから、各アプリで `gh workflow run build.yml --ref main -f publish=true`（1本10〜12分）。
+- 2026-12-05 Voice Memory バックグラウンド処理全体の見直し（オーナーGO「ぜんぶおすすめで、開発開始」、起点 `bd7fef6`）：WorkManager自爆キャンセル修正、Gemini優先時の端末内予約扱いとクリア操作、端末内全体要約の二段階化、Gemini途中チャンクキャッシュ・トークン上限余裕・オフラインフォールバック、モデル保持・優先度整理・YAMNetセッション再利用・空回り修正を実装中。
 
 ## アプリ一覧
 
