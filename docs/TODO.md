@@ -5,7 +5,7 @@
 ## 作業中
 
 - 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160、Limitless 47c5fc9、Voice Memory bd7fef6→79e320a、File ecb9ff6）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。G widget+ は新しい共通ワークフロー（07f60ec）での検証ビルドも成功。Voice Memory は 2026-12-05 に正式公開済み。**残り：4アプリ（G widget+・Launcher・Limitless・File）の正式公開**。公開はリソースの確認（AGENTS.md）をとってから、各アプリで `gh workflow run build.yml --ref main -f publish=true`（1本10〜12分）。
-- 2026-12-05 Launcher 不具合修正・標準構成仕上げ（担当 Antigravity、オーナーGO「１はBまでやる。２は推奨通りで良い。開発開始」、起点 `6d849eb`）：不具合 0・1〜10・12〜16・18〜37、SearchSuggest コルーチン化、JSON の kotlinx.serialization 化、`SegmentedButton` 整理を実装中（対象外：11・17）。
+- 2026-12-05 Launcher 不具合修正・標準構成仕上げ（担当 Antigravity、オーナーGO、起点 `6d849eb`→`35c2b0c`）：不具合 0・1〜10・12〜16・18〜37、SearchSuggest コルーチン化、JSON の kotlinx.serialization 化、`SegmentedButton` の `ChoiceRow` 化を `main` へ反映し、ローカルで単体テスト 110 件・`lintRelease`・`assembleRelease`・APK 比較を通過（対象外：11・17）。**残り：オーナーのリソース確認後に正式公開（`publish: true`、1回10〜12分目安）。**
 
 ## アプリ一覧
 
@@ -22,10 +22,10 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- Launcher：実装中（上の「作業中」参照）。対象外の 11・17 は引き続き残作業。
+- Launcher：不具合修正・標準構成仕上げは `main` 反映・ローカル検証済み（正式公開の確認待ち）。対象外の 11・17 のみ残作業（詳細は launcher の `docs/TODO.md`）。
 - Limitless：GO待ち（2026-12-05）。PayPay 利用制限の解消のため、ユーザー補助サービスおよびフロートの自動位置調整を廃止する（案A）。詳細は limitless の docs/TODO.md。
-- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）が Limitless・Voice Memory にある（Launcher は作業中）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
-- 各アプリの `SegmentedButton` 直書き（File・Limitless・Voice Memory に5〜6か所ずつ。Launcher は作業中）は共通部品の `ChoiceRow` と同じ見た目。画面を触るときに置き換える。
+- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）が Limitless・Voice Memory にある（Launcher は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
+- 各アプリの `SegmentedButton` 直書き（File・Limitless・Voice Memory に5〜6か所ずつ。Launcher は完了）は共通部品の `ChoiceRow` と同じ見た目。画面を触るときに置き換える。
 
 ## オーナーにお願いすること
 
