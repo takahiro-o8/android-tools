@@ -4,9 +4,8 @@
 
 ## 作業中
 
-- 2026-12-06 G widget+ の網羅的不具合修正・改善（担当: Antigravity、オーナーGO「君が全部推奨で実施。開発開始」、起点 `2dddca2` → 実装 `cde879d`）：優先度 高・中・低 の全項目実装・単体テスト48件・`lintRelease`・`assembleRelease`・現行 `v2.5.3` との APK 比較（アプリID・権限・部品完全一致）までローカル検証完了。**残り：オーナーのリソース確認後に正式公開**（未公開の共通基盤整理分もまとめて公開）。
 - 2026-12-06 File の網羅チェックに伴う不具合修正・品質改善・標準構成仕上げ（オーナーGO「全部推奨で、一気に全部開発開始」、起点 `ee1db49` / 実装 `ecb9ff6`）：Wave 1（公開ブロッカー・致命的不具合）〜Wave 4（標準構成仕上げ・共通部品・文書整備）まで順次ローカル検証のうえ main へ反映し、完了後にリソース確認をとって正式公開する（詳細は `file/docs/TODO.md`・`file/docs/DECISIONS.md`）。
-- 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160→35c2b0c、Limitless 47c5fc9、Voice Memory bd7fef6→79e320a、File ecb9ff6）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。G widget+ は新しい共通ワークフロー（07f60ec）での検証ビルドも成功。Voice Memory（2026-12-05）・Launcher（2026-12-06）は正式公開済み。**残り：Limitless の正式公開、および G widget+・File（それぞれ上の改善完了後にまとめて正式公開）**。公開はリソースの確認（AGENTS.md）をとってから、各アプリで `gh workflow run build.yml --ref main -f publish=true`（1本10〜12分）。
+- 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160→35c2b0c、Limitless 47c5fc9、Voice Memory bd7fef6→79e320a、File ecb9ff6）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。Voice Memory（2026-12-05）・Launcher（2026-12-06）・G widget+（2026-12-06、網羅的不具合修正・改善と合わせて公開）は正式公開済み。**残り：Limitless の正式公開、および File（上の改善完了後にまとめて正式公開）**。公開はリソースの確認（AGENTS.md）をとってから、各アプリで `gh workflow run build.yml --ref main -f publish=true`（1本10〜12分）。
 
 ## アプリ一覧
 
