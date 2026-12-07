@@ -66,7 +66,7 @@
 - 既存アプリのアプリIDと署名鍵は変えない（変えると上書き更新できない）。保存済みの設定・データは更新後も引き継ぐ。
 
 ## 実装（全アプリ共通の標準構成）
-- 言語はKotlin、GradleはKotlin DSL。SDK・AGP・Gradle・Kotlin・JDK・ライブラリは、互換性のある最新の正式安定版。`minSdk`は34。
+- 言語はKotlin、GradleはKotlin DSL。SDK・AGP・Gradle・Kotlin・JDK・ライブラリは、互換性のある最新の正式安定版。`minSdk`は35（RobolectricがAPI 37に対応後に37へ引き上げ予定）。
 - 画面：Jetpack Compose + Material 3。Activityは1つで、画面の切り替えはNavigation Compose。
 - 状態：ViewModel + StateFlow。依存の受け渡しはHilt。非同期処理はコルーチン（スレッドを直接扱わない）。
 - 保存：設定はDataStore、構造のあるデータはRoom、JSONはkotlinx.serialization。

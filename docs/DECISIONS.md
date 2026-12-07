@@ -116,3 +116,9 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - 前提とトレードオフ：対象端末は 64bit ARM（Android 14+ の現行実機）限定とし、32bit 専用機・x86 エミュレーターは対象外。端末ストレージ消費は展開分（Voice Memory で +11 MB 程度、他アプリで +1〜3 MB 程度）増えるが、配布容量削減を優先する。
 - 各アプリの反映：次回の修正時に共通 Gradle プラグイン（および共通部品）を `1.3.2` 以上へ更新し、重複する個別設定（File の `packaging`、Voice Memory の `abiFilters` / `jniLibs.excludes`）も整理する。
 
+## 2026-12-06 最新実機・Android 17前提の最適化を共通基盤（1.3.3）と各アプリ次回修正へ反映
+- オーナー指示（GO）：Android 17 以上・最新スペック／技術前提で提案した最適化（`minSdk` 引き上げ・言語リソース限定・BouncyCastle PQC 除外・File の Play サービス版日本語 OCR・旧 OS 分岐削除・Launcher 画像の AVIF/WebP 化・Voice Memory の Gemini Nano / LiteRT 検討・Android 15+ ウィジェット動的プレビュー）をすべて共通基盤および各アプリの次回修正から反映できるようにし、今このタイミングで非公開リポジトリの GitHub Actions 無料枠は消費しない。
+- 共通基盤（`1.3.3`）へ先行反映した項目：`MIN_SDK=35`（`android-sdk.properties`）、`androidResources.localeFilters += listOf("ja", "en")`、`packaging.resources.excludes += setOf("org/bouncycastle/pqc/**")`。
+- `MIN_SDK` をまず `35` とした理由：既存 5 アプリのコード内の OS 分岐はすべて API 35 未満向けであり `35` で全廃できる一方、単体テスト（Robolectric 4.18.1）の上限が API 36 のため、いきなり `37` にすると JVM 起動回帰テストが実行できなくなる。Robolectric が API 37 に対応したタイミングで `MIN_SDK=37` へ引き上げる。
+- 各アプリの個別最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除、Launcher の画像 AVIF/WebP 化・旧分岐削除、G widget+ / Limitless の動的プレビュー・旧分岐削除、Limitless の `@Config(sdk = [34])` 更新、Voice Memory の AICore/Gemini Nano・LiteRT/NPU 検討）は、それぞれの次回修正時に盛り込むよう各 `docs/TODO.md` と共通 `docs/TODO.md` へ記録。
+

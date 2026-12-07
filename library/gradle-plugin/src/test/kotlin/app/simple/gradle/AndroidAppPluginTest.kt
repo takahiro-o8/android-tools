@@ -39,4 +39,9 @@ class AndroidAppPluginTest {
         )
         assertEquals(false, EXCLUDED_ABI_PATTERNS.any { it.contains("arm64-v8a") })
     }
+
+    @Test fun localeAndResourceExcludesMatchCommonPolicy() {
+        assertEquals(listOf("ja", "en"), SUPPORTED_LOCALES)
+        assertEquals(setOf("org/bouncycastle/pqc/**"), EXCLUDED_RESOURCE_PATTERNS)
+    }
 }
