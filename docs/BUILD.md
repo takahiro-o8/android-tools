@@ -29,6 +29,7 @@ APKはZIPに入れずReleaseに直接添付される。失敗の原因はGitHub 
 - 版数：CIの`CI_VERSION_CODE`・`CI_VERSION_NAME`があればそれ、無ければ`version.properties`。
 - 配布版の署名：ルートの`keystore.properties`（`storeFile`/`storePassword`/`keyAlias`/`keyPassword`。CIがSecretsから作る。Gitに入れない）。無ければデバッグ鍵（手元の確認用。CIは証明書を照合するので公開されない）。
 - 配布版はR8で縮小（`proguard-android-optimize.txt`と、あれば`proguard-rules.pro`）。Compose有効。単体テストはAndroidのリソースを使え、失敗時は例外を全部表示する。
+- 配布APKの軽量化（1.3.2〜）：対象ABIを`arm64-v8a`に限定し（`defaultConfig.ndk.abiFilters`・`packaging.jniLibs.excludes`）、APK内の`.so`と`.dex`を圧縮する（`jniLibs.useLegacyPackaging = true`・`dex.useLegacyPackaging = true`）。
 - アプリの`android { }`に書いた値はプラグインより優先される。
 
 ```kotlin
@@ -38,7 +39,7 @@ maven("https://raw.githubusercontent.com/takahiro-o8/android-tools/maven")
 // ルートの build.gradle.kts
 plugins {
     id("com.android.application") version "…" apply false
-    id("app.simple.android-app") version "1.3.1" apply false
+    id("app.simple.android-app") version "1.3.2" apply false
 }
 
 // app/build.gradle.kts
@@ -77,9 +78,9 @@ Gradleの版は各リポジトリのGradle wrapper（`gradlew`と`gradle/wrapper
 
 ```kotlin
 // app/build.gradle.kts
-implementation("app.simple:core:1.3.1")
-implementation("app.simple:core-prefs:1.3.1")  // 設定の写しを使うアプリだけ
-implementation("app.simple:core-widget:1.3.1") // 自作ウィジェットがあるアプリだけ
+implementation("app.simple:core:1.3.2")
+implementation("app.simple:core-prefs:1.3.2")  // 設定の写しを使うアプリだけ
+implementation("app.simple:core-widget:1.3.2") // 自作ウィジェットがあるアプリだけ
 ```
 
 KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose`）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。`core`はCompose BOMとMaterial 3を`api`で渡す。

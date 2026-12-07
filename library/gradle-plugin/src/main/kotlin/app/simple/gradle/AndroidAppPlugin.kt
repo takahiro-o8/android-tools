@@ -15,6 +15,7 @@ import java.util.Properties
  * - 版数：CI（`CI_VERSION_CODE`・`CI_VERSION_NAME`）があればそれ、無ければ version.properties
  * - 配布版の署名：ルートの keystore.properties（CIがSecretsから作る。Gitに入れない）。無ければデバッグ鍵（手元の確認用。CIは証明書を照合するので公開されない）
  * - 配布版はR8で縮小（proguard-android-optimize.txt と、あれば proguard-rules.pro）
+ * - 配布APKの軽量化：対象ABIを arm64-v8a に限定し、jniLibs と dex を APK 内で圧縮（useLegacyPackaging = true）
  * - Compose、単体テストでのリソース利用と失敗時の詳しい表示
  * アプリの `android { }` に書いた値はこれより優先される。
  */
@@ -40,6 +41,14 @@ class AndroidAppPlugin : Plugin<Project> {
                 ?: base.required("VERSION_CODE").toInt()
             versionName = env.environmentVariable("CI_VERSION_NAME").orNull?.trim()
                 ?: base.required("VERSION_NAME")
+            ndk {
+                abiFilters += SUPPORTED_ABIS
+            }
+        }
+        android.packaging.apply {
+            jniLibs.useLegacyPackaging = true
+            jniLibs.excludes += EXCLUDED_ABI_PATTERNS
+            dex.useLegacyPackaging = true
         }
         android.compileOptions.apply {
             sourceCompatibility = java
@@ -74,6 +83,9 @@ class AndroidAppPlugin : Plugin<Project> {
         }
     }
 }
+
+internal val SUPPORTED_ABIS = listOf("arm64-v8a")
+internal val EXCLUDED_ABI_PATTERNS = setOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
 
 internal fun readProperties(file: File): Properties =
     Properties().apply { file.reader(Charsets.UTF_8).use { load(it) } }

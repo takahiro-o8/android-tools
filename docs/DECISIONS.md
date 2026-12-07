@@ -110,3 +110,9 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - 全リポジトリ（android-tools・5アプリ）に `CLAUDE.md`・`GEMINI.md`・`.github/copilot-instructions.md` を同じ文面で置き、読む順（共通ルール `AGENTS.md` → 全アプリの引き継ぎメモ `docs/TODO.md` → そのリポジトリの `AGENTS.md`）だけを書く。各アプリの `AGENTS.md` の冒頭にも同じ読む順を書く。Codex・Cursor などは `AGENTS.md` を直接読む
 - ルールの本文は `AGENTS.md` にだけ書き、入口ファイルには書き足さない（AIごとに内容がずれないように）
 
+## 2026-12-06 配布APKの軽量化を共通Gradleプラグイン（1.3.2）へ集約
+- 背景：全5アプリの配布APKサイズ（合計 85.4 MB）と圧縮方式を比較した結果、標準 `.apk` のまま内部圧縮（`jniLibs.useLegacyPackaging = true`・`dex.useLegacyPackaging = true`）と対象ABI限定（`arm64-v8a` のみ）の 3 設定を共通化することで、解凍不要・GitHub Actions 追加消費ほぼゼロのまま合計約 41.8 MB（約半減）まで削減できると確認。
+- オーナー指示（GO）：3 設定すべてを共通基盤（`app.simple.android-app` 1.3.2）へ組み込み、各アプリは単独で再公開せず次回の修正時に盛り込む。
+- 前提とトレードオフ：対象端末は 64bit ARM（Android 14+ の現行実機）限定とし、32bit 専用機・x86 エミュレーターは対象外。端末ストレージ消費は展開分（Voice Memory で +11 MB 程度、他アプリで +1〜3 MB 程度）増えるが、配布容量削減を優先する。
+- 各アプリの反映：次回の修正時に共通 Gradle プラグイン（および共通部品）を `1.3.2` 以上へ更新し、重複する個別設定（File の `packaging`、Voice Memory の `abiFilters` / `jniLibs.excludes`）も整理する。
+

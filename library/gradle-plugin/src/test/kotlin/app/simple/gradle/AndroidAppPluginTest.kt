@@ -30,4 +30,13 @@ class AndroidAppPluginTest {
             f.delete()
         }
     }
+
+    @Test fun arm64OnlyAbiFilterDoesNotConflictWithExcludes() {
+        assertEquals(listOf("arm64-v8a"), SUPPORTED_ABIS)
+        assertEquals(
+            setOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**"),
+            EXCLUDED_ABI_PATTERNS,
+        )
+        assertEquals(false, EXCLUDED_ABI_PATTERNS.any { it.contains("arm64-v8a") })
+    }
 }
