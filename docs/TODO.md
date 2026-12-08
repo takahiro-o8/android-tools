@@ -4,8 +4,7 @@
 
 ## 作業中
 
-- 2026-12-04 共通基盤の整理（オーナーGO「すすめて」）：android-tools 側は完了（共通Gradleプラグイン・`android-sdk.properties`・共通部品1.3.1・Dependabot・自動取り込みの検査・文書）。全5アプリの変更は main に入れ済み（G widget+ 61abb2b、Launcher 511f160→35c2b0c、Limitless 47c5fc9、Voice Memory bd7fef6→79e320a、File ecb9ff6→22af88d）。各アプリともローカルで単体テスト・lint・配布版ビルドが通り、前の正式版とアプリID・権限・部品・同梱ファイルが同じ。Voice Memory（2026-12-05）・Launcher（2026-12-06）・G widget+（2026-12-06、網羅的不具合修正・改善と合わせて公開）・File（2026-12-06、網羅的不具合修正・改善・標準構成仕上げと合わせて公開）は正式公開済み。**残り：Limitless の正式公開**（下記の全面改修と合わせて1回で公開予定）。
-- 2026-12-07 Limitless 全面改修・不具合修正・リファクタリング（担当: AI・オーナーGO「全部一気に開発開始」・`main`直接開発）：ユーザー補助廃止（案A）・ウィジェット文字サイズ統一（案1+2）・共通基盤1.3.3最適化・点検不具合5件修正・OkHttp統一・コルーチン化・`core-prefs`移行・`kotlinx.serialization`化・UI共通化・巨大ファイル分割・`docs/SPEC.md`整備をすべて実装し、ローカル全検証（単体テスト287件・lintRelease・assembleRelease・APK 2.6MB確認）完了。**次はオーナーへ GitHub Actions リソース確認のうえ正式公開（1回・約10〜12分）**。
+（現在、進行中の作業はありません）
 
 ## アプリ一覧
 
