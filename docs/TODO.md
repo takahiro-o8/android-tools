@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Limitless**（担当：Antigravity AI、起点コミット：`0efb433`）：ウィジェット表記刷新（`w 5.6d -1.6`・不足のみ表示・細いペース線）、時間減衰 EWMA ペース予測＋履歴保存、Android 16+ Live Updates ステータスバー通知（フロート選択式・`BigTextStyle` 展開カード・段階短縮チップ）の実装・ローカル検証中。
+- **Limitless**（担当：Antigravity AI、起点コミット：`0efb433`）：ウィジェット表記刷新・EWMA ペース予測・Android 16+ Live Updates ステータスバー通知の実装およびローカル検証（テスト 302 件・`lintRelease`・`assembleRelease`）完了。正式公開（GitHub Actions 1回）の事前リソース確認待ち。
 
 ## アプリ一覧
 
