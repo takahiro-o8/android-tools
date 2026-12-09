@@ -122,3 +122,7 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - `MIN_SDK` をまず `35` とした理由：既存 5 アプリのコード内の OS 分岐はすべて API 35 未満向けであり `35` で全廃できる一方、単体テスト（Robolectric 4.18.1）の上限が API 36 のため、いきなり `37` にすると JVM 起動回帰テストが実行できなくなる。Robolectric が API 37 に対応したタイミングで `MIN_SDK=37` へ引き上げる。
 - 各アプリの個別最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除、Launcher の画像 AVIF/WebP 化・旧分岐削除、G widget+ / Limitless の動的プレビュー・旧分岐削除、Limitless の `@Config(sdk = [34])` 更新、Voice Memory の AICore/Gemini Nano・LiteRT/NPU 検討）は、それぞれの次回修正時に盛り込むよう各 `docs/TODO.md` と共通 `docs/TODO.md` へ記録。
 
+
+## 2026-12-10 Actions成果物の保存期間を7日に短縮
+- 背景：成果物（検証ビルドのAPKなど）が5アプリ合計で約700MB残り、容量枠（500MB）を超えていた。オーナー指示で各リポジトリの成果物を名前ごとに最新1件だけ残して削除した。
+- オーナー指示（GO）：保存期間も設定する。共通アクション `actions/build/action.yml` の `retention-days` を 14 → 7 にし、各アプリの共通ワークフロー参照SHAをこの版へ更新（文書・設定のみの [skip ci] Push で Actions は未使用）。

@@ -137,5 +137,5 @@ runs:
       with:
         name: ${{ inputs.app-name }}-branch-apk
         path: ${{ runner.temp }}/branch-apk/*.apk
-        retention-days: 14
+        retention-days: 7
         if-no-files-found: error
