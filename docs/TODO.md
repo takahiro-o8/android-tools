@@ -4,7 +4,7 @@
 
 ## 作業中
 
-（現在、進行中の作業はありません）
+- 2026-12-12 Voice Memory 改修（担当: AI、オーナーGO「よい。開発開始」、起点 `4ba4e01`）：①通話中の対応（復帰強化・音声ファイル取り込み・実験的ユーザー補助サービスON/OFF）②書き起こし・要約テキストのコピー（タブ全体・長押し個別/範囲選択/まとまり）③固有名詞の完全自動学習（訂正履歴＋連絡先任意ON → 音声認識ヒント・端末内安全補正・要約プロンプト注入）④共通基盤 `1.3.3` 更新と重複ビルド設定削除。
 
 
 ## アプリ一覧
@@ -24,7 +24,6 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
 - 残り3アプリ（File・Voice Memory・G widget+、2026-12-06 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.3.3` 以上へ更新する（Limitless は 2026-12-07、Launcher は 2026-12-09 に取り込み済み）。あわせて各アプリ固有の最新環境向け最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、Voice Memory の重複 ABI 記述削除・AICore/Gemini Nano 及び LiteRT/NPU 検討、G widget+ の旧分岐削除・Android 15+ 動的プレビュー対応）をそれぞれの次回修正時に盛り込む。これらの件だけのために単独で公開ビルドは回さない。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
-- Voice Memory：設計確定済み・別AI実装待ち（2026-12-05）。外部 AI との往復連携（指示プロンプト＋行番号付き全文のコピー／共有、貼り付け＆Android共有からの取り込み、JSON＋自由文フォールバック、メニュー整理）と Gemini API 枯渇まわりの改善（429詳細理由表示、実在モデル優先3択、枯渇時の日付画面カード導線）。詳細設計は `voice-memory` の `docs/TODO.md`・`docs/DECISIONS.md`。
 - 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化・`SegmentedButton`→`ChoiceRow`置換）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
 ## オーナーにお願いすること
