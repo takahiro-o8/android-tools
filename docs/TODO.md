@@ -4,9 +4,7 @@
 
 ## 作業中
 
-- **Launcher + 共通部品（`app.simple:core` 1.3.4）**（担当: AI / 2026-12-14 着手 / 起点: `android-tools` `0437ef4`, `launcher` `06cd3f6`）
-  - 共通部品 `1.3.4`（`CrashLogSection` 基本折りたたみ化）: ローカル全検査・Launcher での統合検証完了、`maven` ブランチ公開中
-  - Launcher（ADR-0065・ADR-0066）: 実装・ローカル全検査完了（公開ビルドのリソース確認待ち）
+（現在、進行中の作業はありません）
 
 ## アプリ一覧
 
