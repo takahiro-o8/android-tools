@@ -5,10 +5,8 @@
 ## 作業中
 
 - **Launcher + 共通部品（`app.simple:core` 1.3.4）**（担当: AI / 2026-12-14 着手 / 起点: `android-tools` `0437ef4`, `launcher` `06cd3f6`）
-  - 共通部品: `CrashLogSection` を基本折りたたみ化（`1.3.4` へ公開）
-  - Launcher: ADR-0065（音声検索案 B・AI モード音声検索の既定ブラウザ起動）＋ ADR-0066（モチーフの桜・雪の結晶削除、フォーメーションの V 字削除、数・速さ・サイズの 3 段階化、共通部品 `1.3.4` 反映）
-
-
+  - 共通部品 `1.3.4`（`CrashLogSection` 基本折りたたみ化）: ローカル全検査・Launcher での統合検証完了、`maven` ブランチ公開中
+  - Launcher（ADR-0065・ADR-0066）: 実装・ローカル全検査完了（公開ビルドのリソース確認待ち）
 
 ## アプリ一覧
 
@@ -25,7 +23,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り2アプリ（File・G widget+、2026-12-06 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.3.3` 以上へ更新する（Limitless は 2026-12-07、Launcher は 2026-12-09、Voice Memory は 2026-12-13 に取り込み済み）。あわせて各アプリ固有の最新環境向け最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、Voice Memory の AICore/Gemini Nano 及び LiteRT/NPU 検討、G widget+ の旧分岐削除・Android 15+ 動的プレビュー対応）をそれぞれの次回修正時に盛り込む。これらの件だけのために単独で公開ビルドは回さない。
+- 残り2アプリ（File・G widget+、2026-12-06 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.3.4` 以上へ更新する（Limitless は 2026-12-07・Voice Memory は 2026-12-13 に `1.3.3` 取り込み済み、次回の修正時に `1.3.4` の折りたたみ式「停止の記録」を取り込み。Launcher は 2026-12-14 に `1.3.4` を取り込み）。あわせて各アプリ固有の最新環境向け最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、Voice Memory の AICore/Gemini Nano 及び LiteRT/NPU 検討、G widget+ の旧分岐削除・Android 15+ 動的プレビュー対応）をそれぞれの次回修正時に盛り込む。これらの件だけのために単独で公開ビルドは回さない。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化・`SegmentedButton`→`ChoiceRow`置換）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
