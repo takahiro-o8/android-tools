@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Shared production APK history and numeric x.y.z version policy.
+"""Shared production APK history and JST date-based yy.mm.dd[b-z] version policy.
 
 Only verified APK metadata (or the APK itself) supplies history. GitHub run
-numbers, release titles, tag spellings and publication dates never supply versions.
+numbers, release titles, tag spellings and publication timestamps never supply versions.
 """
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -13,8 +14,10 @@ import tempfile
 from typing import NamedTuple
 
 MAX_CODE = 2_100_000_000
+JST = timezone(timedelta(hours=9))
 NUMBER = r"(?:0|[1-9][0-9]*)"
-VERSION = rf"({NUMBER})\.({NUMBER})\.({NUMBER})"
+LEGACY_VERSION = rf"({NUMBER})\.({NUMBER})\.({NUMBER})"
+CALVER_RE = re.compile(r"^([0-9]{2})\.([0-9]{2})\.([0-9]{2})([b-z])?$")
 PROVEN_RE = re.compile(
     r"(?m)^Verified-APK: package=([A-Za-z0-9_.]+); versionCode=([0-9]+); versionName=([^\r\n;]*)$"
 )
@@ -27,12 +30,50 @@ class ApkVersion(NamedTuple):
     name: str
 
 
+def jst_today():
+    return datetime.now(JST).date()
+
+
+def parse_version(name, *, legacy=False):
+    """Parse canonical yy.mm.dd[b-z] version, or legacy x.y.z(.bN) when legacy=True.
+
+    Returns a strictly comparable tuple:
+    - Date-based (generation 1): (1, yy, mm, dd, rev) where rev=1 for no suffix, 2 for 'b', ..., 26 for 'z'
+    - Legacy x.y.z (generation 0): (0, major, minor, patch, 0)
+    """
+    match = CALVER_RE.fullmatch(name)
+    if match:
+        yy, mm, dd = int(match.group(1)), int(match.group(2)), int(match.group(3))
+        if yy >= 20:
+            try:
+                date(2000 + yy, mm, dd)
+            except ValueError as exc:
+                raise ValueError(f"Invalid calendar date in versionName: {name}") from exc
+            suffix = match.group(4)
+            rev = 1 if suffix is None else (ord(suffix) - ord("a") + 1)
+            return (1, yy, mm, dd, rev)
+    if legacy:
+        legacy_match = re.fullmatch(LEGACY_VERSION + r"(?:\.b[0-9]+)?", name)
+        if legacy_match:
+            major, minor, patch = (int(part) for part in legacy_match.groups())
+            return (0, major, minor, patch, 0)
+    raise ValueError(
+        f"Expected yy.mm.dd[b-z] version{' (or historical x.y.z)' if legacy else ''}: {name}"
+    )
+
+
 def semantic(name, *, legacy=False):
-    suffix = r"(?:\.b[0-9]+)?" if legacy else ""
-    match = re.fullmatch(VERSION + suffix, name)
-    if not match:
-        raise ValueError(f"Expected numeric x.y.z version{' (or historical .bN)' if legacy else ''}: {name}")
-    return tuple(int(part) for part in match.groups())
+    """Compatibility alias for parse_version."""
+    return parse_version(name, legacy=legacy)
+
+
+def format_calver(day, rev=1):
+    if not 2020 <= day.year <= 2099:
+        raise ValueError(f"Year out of supported yy.mm.dd range (2020-2099): {day.year}")
+    if not 1 <= rev <= 26:
+        raise ValueError("Same-day release suffix limit (z) exceeded")
+    suffix = "" if rev == 1 else chr(ord("a") + rev - 1)
+    return f"{day.year % 100:02d}.{day.month:02d}.{day.day:02d}{suffix}"
 
 
 def command(args):
@@ -109,26 +150,35 @@ def published_apks(repo, package, aapt):
                     raise ValueError("Published APK has another applicationId: " + version.package)
                 if not 1 <= version.code <= MAX_CODE:
                     raise ValueError("Invalid published Android versionCode")
-                semantic(version.name, legacy=True)
+                parse_version(version.name, legacy=True)
                 result.append(version)
     return result
 
 
-def next_version(base_name, base_code, history):
-    requested = semantic(base_name)
+def next_version(base_name, base_code, history, *, today=None):
+    # Accept both legacy x.y.z and yy.mm.dd[b-z] in version.properties for smooth migration.
+    parse_version(base_name, legacy=True)
     if not 1 <= base_code <= MAX_CODE:
         raise ValueError("Invalid base Android versionCode")
-    highest_name = max((semantic(v.name, legacy=True) for v in history), default=None)
-    if highest_name is not None and requested <= highest_name:
-        requested = highest_name[0], highest_name[1], highest_name[2] + 1
+    day = today or jst_today()
+    today_date_key = (1, day.year % 100, day.month, day.day)
+    highest_name = max((parse_version(v.name, legacy=True) for v in history), default=None)
+    if highest_name is None or highest_name[0] == 0 or highest_name[:4] < today_date_key:
+        rev = 1
+    elif highest_name[:4] == today_date_key:
+        rev = highest_name[4] + 1
+    else:
+        raise ValueError(
+            f"Release BLOCKED: published version exceeds today's JST date {format_calver(day)}"
+        )
     code = max(base_code, max((v.code for v in history), default=0) + 1)
     if code > MAX_CODE:
         raise ValueError("Android versionCode space exhausted")
-    return code, ".".join(map(str, requested))
+    return code, format_calver(day, rev)
 
 
 def verify_candidate(actual, expected, history):
-    semantic(expected.name)
+    parse_version(expected.name)
     if not 1 <= expected.code <= MAX_CODE:
         raise ValueError("Invalid expected Android versionCode")
     if actual != expected:
@@ -138,5 +188,5 @@ def verify_candidate(actual, expected, history):
             raise ValueError("Published APK has another applicationId")
         if actual.code <= old.code:
             raise ValueError(f"Release BLOCKED: versionCode {actual.code} must exceed {old.code}")
-        if semantic(actual.name) <= semantic(old.name, legacy=True):
+        if parse_version(actual.name) <= parse_version(old.name, legacy=True):
             raise ValueError(f"Release BLOCKED: versionName {actual.name} must exceed {old.name}")

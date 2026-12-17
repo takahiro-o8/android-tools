@@ -1,4 +1,5 @@
 """Local-only policy regression checks. No Android build, emulator or GitHub I/O."""
+from datetime import date
 import json
 import contextlib
 import io
@@ -9,9 +10,18 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from release_versions import ApkVersion, MAX_CODE, next_version, published_apks, semantic, verify_candidate
+from release_versions import (
+    ApkVersion,
+    MAX_CODE,
+    format_calver,
+    next_version,
+    parse_version,
+    published_apks,
+    verify_candidate,
+)
 
 PACKAGE = "com.example.app"
+TODAY = date(2026, 12, 17)
 
 
 def apk(name, code):
@@ -26,62 +36,82 @@ def release(name="1.4.0.b11", code=100011, **changes):
 
 
 class VersionPolicy(unittest.TestCase):
-    def test_first_release_uses_requested_version_and_floor(self):
-        self.assertEqual(next_version("1.0.0", 7, []), (7, "1.0.0"))
+    def test_first_release_uses_jst_date_and_code_floor(self):
+        self.assertEqual(next_version("1.0.0", 7, [], today=TODAY), (7, "26.12.17"))
+        self.assertEqual(next_version("26.01.01", 7, [], today=date(2026, 1, 5)), (7, "26.01.05"))
 
-    def test_migrates_all_six_current_app_versions(self):
-        for before, after, code in [("4.0.0.b70", "4.0.1", 100070), ("3.7.0.b173", "3.7.1", 100173),
-                                    ("1.4.0.b11", "1.4.1", 100011), ("0.3.1.b22", "0.3.2", 100022),
-                                    ("2.2.2.b20", "2.2.3", 100020), ("0.1.0.b6", "0.1.1", 100006)]:
+    def test_migrates_all_legacy_semver_apps_smoothly_to_date_version(self):
+        for before, code in [("5.0.3", 100070), ("3.0.7", 100033), ("1.6.2", 100011),
+                             ("0.3.1.b22", 100022), ("2.2.2.b20", 100020)]:
             with self.subTest(before=before):
-                self.assertEqual(next_version(before.split(".b")[0], 1, [apk(before, code)]), (code + 1, after))
+                self.assertEqual(next_version(before.split(".b")[0], 1, [apk(before, code)], today=TODAY), (code + 1, "26.12.17"))
 
-    def test_numeric_order_not_lexical_or_history_order(self):
-        history = [apk("2.10.9", 100007), apk("2.9.100", 100008), apk("2.10.10.b2", 100006)]
-        self.assertEqual(next_version("2.2.0", 1, history), (100009, "2.10.11"))
+    def test_same_day_releases_append_b_c_suffix_and_next_day_resets(self):
+        h1 = [apk("26.12.17", 100034)]
+        self.assertEqual(next_version("3.0.0", 1, h1, today=TODAY), (100035, "26.12.17b"))
+        h2 = h1 + [apk("26.12.17b", 100035)]
+        self.assertEqual(next_version("3.0.0", 1, h2, today=TODAY), (100036, "26.12.17c"))
+        # 翌日は再び添字なしに戻る
+        self.assertEqual(next_version("3.0.0", 1, h2, today=date(2026, 12, 18)), (100036, "26.12.18"))
 
-    def test_explicit_minor_or_major_bump_is_preserved(self):
-        for requested in ["1.5.0", "2.0.0"]:
-            self.assertEqual(next_version(requested, 1, [apk("1.4.99", 42)]), (43, requested))
+    def test_order_uses_date_and_suffix_not_history_order(self):
+        history = [apk("26.12.17c", 100010), apk("26.12.16", 100008), apk("26.12.17b", 100009)]
+        self.assertEqual(next_version("3.0.0", 1, history, today=TODAY), (100011, "26.12.17d"))
+
+    def test_future_published_date_blocks_release(self):
+        with self.assertRaises(ValueError):
+            next_version("3.0.0", 1, [apk("26.12.18", 100040)], today=TODAY)
+
+    def test_same_day_suffix_limit_at_z_is_enforced(self):
+        self.assertEqual(format_calver(TODAY, 26), "26.12.17z")
+        with self.assertRaises(ValueError):
+            next_version("3.0.0", 1, [apk("26.12.17z", 100050)], today=TODAY)
 
     def test_unpublished_retry_does_not_consume_a_version(self):
-        history = [apk("1.0.0", 100100)]
-        self.assertEqual(next_version("1.0.0", 1, history), (100101, "1.0.1"))
-        self.assertEqual(next_version("1.0.0", 1, history), (100101, "1.0.1"))
-        self.assertEqual(next_version("1.0.0", 1, history + [apk("1.0.1", 100101)]), (100102, "1.0.2"))
+        history = [apk("26.12.17", 100100)]
+        self.assertEqual(next_version("3.0.0", 1, history, today=TODAY), (100101, "26.12.17b"))
+        self.assertEqual(next_version("3.0.0", 1, history, today=TODAY), (100101, "26.12.17b"))
+        self.assertEqual(next_version("3.0.0", 1, history + [apk("26.12.17b", 100101)], today=TODAY), (100102, "26.12.17c"))
 
     def test_explicit_code_floor_never_goes_backwards(self):
-        self.assertEqual(next_version("1.0.0", 300, [apk("1.0.0.b9999", 250)]), (300, "1.0.1"))
+        self.assertEqual(next_version("1.0.0", 300, [apk("1.0.0.b9999", 250)], today=TODAY), (300, "26.12.17"))
 
-    def test_only_canonical_three_integer_components_allowed(self):
-        for name in ["1.2", "1.2.3.4", "1.2.3.b4", "1.2.3-beta", "v1.2.3", "01.2.3", "-1.2.3", "1.2.3\n"]:
+    def test_only_canonical_date_versions_allowed_for_new_releases(self):
+        for name in ["1.2", "3.0.7", "2026.12.17", "26.1.5", "26.12.17a", "26.12.17.2", "26.02.30", "v26.12.17", "26.12.17\n"]:
             with self.subTest(name=name), self.assertRaises(ValueError):
-                semantic(name)
-        self.assertEqual(semantic("1.2.3.b173", legacy=True), (1, 2, 3))
+                parse_version(name)
+        self.assertEqual(parse_version("26.12.17"), (1, 26, 12, 17, 1))
+        self.assertEqual(parse_version("26.12.17b"), (1, 26, 12, 17, 2))
+        self.assertEqual(parse_version("1.2.3.b173", legacy=True), (0, 1, 2, 3, 0))
+        self.assertEqual(parse_version("3.0.7", legacy=True), (0, 3, 0, 7, 0))
         with self.assertRaises(ValueError):
-            semantic("1.2.3-beta", legacy=True)
+            parse_version("1.2.3-beta", legacy=True)
 
     def test_android_integer_limit_is_enforced(self):
         for floor in [0, -1, MAX_CODE + 1]:
             with self.assertRaises(ValueError):
-                next_version("1.0.0", floor, [])
+                next_version("1.0.0", floor, [], today=TODAY)
         with self.assertRaises(ValueError):
-            next_version("1.0.0", 1, [apk("1.0.0", MAX_CODE)])
+            next_version("1.0.0", 1, [apk("26.12.17", MAX_CODE)], today=TODAY)
 
     def test_signed_manifest_and_expected_identity_must_match(self):
         with self.assertRaises(ValueError):
-            verify_candidate(ApkVersion("com.other.app", 101, "1.0.1"), apk("1.0.1", 101), [])
+            verify_candidate(ApkVersion("com.other.app", 101, "26.12.17"), apk("26.12.17", 101), [])
 
     def test_both_display_name_and_android_code_must_increase(self):
-        for candidate in [apk("1.0.0", 101), apk("0.9.99", 101), apk("1.0.1", 100), apk("1.0.1.b7", 101)]:
+        # 旧版 → 新日付版は許可
+        verify_candidate(apk("26.12.17", 101), apk("26.12.17", 101), [apk("3.0.7", 100)])
+        # 新日付版 → 同日b は許可
+        verify_candidate(apk("26.12.17b", 102), apk("26.12.17b", 102), [apk("26.12.17", 101)])
+        # 後退・同一・コード不足・旧形式逆戻りはすべて拒否
+        for candidate in [apk("26.12.17", 102), apk("26.12.16", 102), apk("26.12.17b", 101), apk("3.0.8", 102)]:
             with self.subTest(candidate=candidate), self.assertRaises(ValueError):
-                verify_candidate(candidate, candidate, [apk("1.0.0.b6", 100)])
-        verify_candidate(apk("1.0.1", 101), apk("1.0.1", 101), [apk("1.0.0.b6", 100)])
+                verify_candidate(candidate, candidate, [apk("26.12.17", 101)])
 
     def test_final_gate_rejects_another_release_since_selection(self):
-        planned = apk("1.0.1", 101)
+        planned = apk("26.12.17b", 101)
         with self.assertRaises(ValueError):
-            verify_candidate(planned, planned, [apk("1.0.0", 100), apk("1.0.1", 101)])
+            verify_candidate(planned, planned, [apk("26.12.17", 100), apk("26.12.17b", 101)])
 
     def test_history_metadata_avoids_apk_downloads_and_ignores_titles(self):
         with patch("release_versions.command", return_value=json.dumps([release()])) as call:
@@ -98,12 +128,11 @@ class VersionPolicy(unittest.TestCase):
             with patch("release_versions.command", return_value=json.dumps(rows)), self.assertRaises(ValueError):
                 published_apks("owner/repo", PACKAGE, "aapt")
 
-
     def test_retired_application_id_is_ignored_only_when_listed(self):
         rows = [release(body="Verified-APK: package=com.old.app; versionCode=40; versionName=1.4.7"),
-                release(code=5, name="1.5.0")]
+                release(code=5, name="26.12.17")]
         with patch("release_versions.command", return_value=json.dumps(rows)), patch.dict("os.environ", {"RETIRED_APPLICATION_IDS": "com.old.app"}):
-            self.assertEqual(published_apks("owner/repo", PACKAGE, "aapt"), [apk("1.5.0", 5)])
+            self.assertEqual(published_apks("owner/repo", PACKAGE, "aapt"), [apk("26.12.17", 5)])
         with patch("release_versions.command", return_value=json.dumps(rows)), patch.dict("os.environ", {"RETIRED_APPLICATION_IDS": ""}), self.assertRaises(ValueError):
             published_apks("owner/repo", PACKAGE, "aapt")
 

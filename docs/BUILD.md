@@ -17,9 +17,9 @@ GitHub Actionsの無料枠を節約するため、通常のPushではビルド�
 APKはZIPに入れずReleaseに直接添付される。失敗の原因はGitHub Actionsのログで調べる。
 
 ## 版数
-- 表示名は`x.y.z`だけ。`version.properties`の`VERSION_NAME`は下限で、公開済みの最大版以下ならパッチを1つ上げる。メジャー・マイナーを上げるときは`VERSION_NAME`を書き換える。
+- 表示名は日本時間（JST）の日付ベースの `yy.mm.dd`（例：`26.12.17`）。同じ日に 2 回目以降を公開するときだけ末尾に `b`, `c`, ..., `z` を付ける（例：`26.12.17b`・`26.12.17c`）。旧 `x.y.z` 版（`3.0.7` 等）の公開履歴とも互換比較でき、そのまま上書き更新できる。
 - `versionCode`は「`VERSION_CODE`」と「公開済みの最大値+1」の大きい方。GitHubの実行番号は使わない。
-- APK名は`アプリ名-x.y.z.apk`、Release名は`アプリ名 x.y.z`、タグは`vx.y.z`。
+- APK名は`アプリ名-yy.mm.dd[b-z].apk`、Release名は`アプリ名 yy.mm.dd[b-z]`、タグは`vyy.mm.dd[b-z]`（例：`v26.12.17`）。
 
 版数の読み取り（CIの上書き・version.properties）と署名は共通Gradleプラグインが行う（下の「共通Gradleプラグイン」）。
 
