@@ -28,6 +28,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## オーナーにお願いすること
 
 - Limitlessの `auth-ux-overhaul` ブランチの削除（中身はすべてmainに入っている。2026-12-04確認。この開発環境からはブランチを消せない）。
+- Limitless：Google AI Studio（月間 API クレジット＆Prepay 残高）対応に向けた `https://aistudio.google.com/billing` の内部通信確認と表示・認証仕様の確定（GO前。詳細は `limitless/docs/TODO.md`）。
 
 ## 作業環境の注意
 - `gh api` でActionsの実行結果・Releasesを読める。
