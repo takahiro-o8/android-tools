@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Limitless**（担当：AI、起点 `32a29d2`）：AI Studio 接続時の `PrivateHttp.ALLOWED_HOSTS` 漏れ（`Failed requirement.`）修正、公開 API キー取得の `/welcome` フォールバック・複数キー切替補強、回帰テスト追加とローカル全検証（テスト 322 件・lint・Release APK）を完了し `main` へ通常 Push 済み。**正式公開ビルド実行のオーナー確認待ち**。
+（現在、作業中のアプリなし）
 
 ## アプリ一覧
 
