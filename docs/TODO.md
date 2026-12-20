@@ -4,7 +4,7 @@
 
 ## 作業中
 
-（現在、作業中のアプリなし）
+- **android-tools（共通基盤）・Launcher**（担当: Antigravity / 着手範囲: `DESIGN.md` を Material 3 Expressive・Android 17〜18 基準へ改定、`app.simple:core` `1.4.0` で Expressive テーマ・Segmented List・Connected Button Group・`SelectRow` / `SliderRow` / `CheckboxRow` / `ActionRow`・`SwitchRow` 全体タップ対応を実装し、Launcher 全設定画面へ適用＋ステータスバー重なり解消＋共通ワークフロー SHA 更新 / 起点コミット: android-tools `7281731`・launcher `caf24d7`）
 
 ## アプリ一覧
 
