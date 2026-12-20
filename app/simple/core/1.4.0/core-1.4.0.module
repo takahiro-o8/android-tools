@@ -1,0 +1,150 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.simple",
+    "module": "core",
+    "version": "1.4.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.11.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3"
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui"
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation"
+        },
+        {
+          "group": "androidx.compose.material",
+          "module": "material-icons-core"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-1.4.0.aar",
+          "url": "core-1.4.0.aar",
+          "size": 103566,
+          "sha512": "00b5e5195a7fccb5680095d0762dfd99a3cb0964bbba41d78d1d781f36d389c3342baa2e54e03b67a53bb64e5e151348d332323ad2ed4a8a37859d5131e89d97",
+          "sha256": "0d2ffa4efcad72cb375402a31b29cf2305fb106c248914b08893f6bc8a7b7ced",
+          "sha1": "bc2e0deeff6901861aa72ba9aa645bc146bdb83d",
+          "md5": "79d4ead91331f6bc49db98b2cd431df4"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2026.11.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3"
+        },
+        {
+          "group": "androidx.compose.ui",
+          "module": "ui"
+        },
+        {
+          "group": "androidx.compose.foundation",
+          "module": "foundation"
+        },
+        {
+          "group": "androidx.compose.material",
+          "module": "material-icons-core"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-1.4.0.aar",
+          "url": "core-1.4.0.aar",
+          "size": 103566,
+          "sha512": "00b5e5195a7fccb5680095d0762dfd99a3cb0964bbba41d78d1d781f36d389c3342baa2e54e03b67a53bb64e5e151348d332323ad2ed4a8a37859d5131e89d97",
+          "sha256": "0d2ffa4efcad72cb375402a31b29cf2305fb106c248914b08893f6bc8a7b7ced",
+          "sha1": "bc2e0deeff6901861aa72ba9aa645bc146bdb83d",
+          "md5": "79d4ead91331f6bc49db98b2cd431df4"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "core-1.4.0-sources.jar",
+          "url": "core-1.4.0-sources.jar",
+          "size": 13865,
+          "sha512": "bfbc9f4a92150db7d80802c6abdd6fa91d0d3c9a3d33afd4571e909bbeffc18609797e9c0bebd367fe7110a4e74ee5e022f0cc7add6103f6a726573ec4ef609e",
+          "sha256": "aab99555cc5f4b97ab5298e9fd3b4fb578b5b8cf5247bfe167b58eeb0c28b1f5",
+          "sha1": "06ef7ccbb40682d11277dbc5ce0210e02041eaee",
+          "md5": "71d82b8013fe4d42ba1d723486a79122"
+        }
+      ]
+    }
+  ]
+}
