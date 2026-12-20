@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Limitless**（担当: Antigravity / ChatGPT無料プラン30日単一枠対応・明示的再ログイン化・リセット前の不足時間と90%超小数表示の設定追加・共通基盤1.4.0とMaterial 3 Expressive適用 / 起点コミット: `48251d2`）
+- **Limitless**（担当: Antigravity / ChatGPT無料プラン30日単一枠対応・明示的再ログイン化・リセット前の不足時間と90%超小数表示設定・共通基盤1.4.0とMaterial 3 Expressive適用・ローカル全検証完了、GitHub Actions での正式公開確認待ち / 起点コミット: `48251d2`）
 
 ## アプリ一覧
 
