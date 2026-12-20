@@ -136,3 +136,13 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - オーナー指示（GO）：「yy.mm.ddとし、2回目3回目はb,c,...」「おすすめでビルドまで」。
 - 仕様：日本時間（JST）の当日日付から `yy.mm.dd`（例：`26.12.17`）を自動採番し、同日 2 回目以降のみ `b`, `c`, ..., `z` を付与する（タグは従来統一で `v26.12.17` / `v26.12.17b`）。Android 内部番号 `versionCode` は従来どおり公開済み最大値 + 1 の連番を維持し、旧 `x.y.z` 版からの上書き更新互換と厳密な単調増加検査を保つ。
 - 適用：まず Voice Memory から適用・公開し、他 4 アプリ（File・G widget+・Launcher・Limitless）は次回の修正時に共通ワークフロー参照 SHA を更新して順次追従する（この件だけのために単独公開しない）。
+
+## 2026-12-20 デザイン方針の Material 3 Expressive（Android 17〜18 標準）刷新と共通部品 1.4.0
+- 背景：Launcher 設定画面の実機スクリーンショットで、`SegmentedButton`（`ChoiceRow`）の 2 行折り返しによる高さ不揃い、`✓` 挿入による文字ズレ、均等幅 `FilterChip`（`ChipRow`）による文字見切れ、および `verticalScroll` 内側 `safeDrawingPadding` によるステータスバー重なりが発生。あわせて全 5 アプリと共通部品を点検し、旧 Material 3 のまま残っていた箇所を洗い出した。
+- オーナー指示（GO）：案 A（用途別の標準部品使い分け）＋ステータスバー重なり解消を全アプリ共通の方針とし、`DESIGN.md` を Android 17〜18・Material 3 Expressive 標準へ改定したうえで、共通部品（`1.4.0`）と Launcher から先行実装する（他 4 アプリは次回修正時に取り込み）。
+- 決定内容：
+  - `AppTheme` を `MaterialExpressiveTheme`＋`MotionScheme.expressive()` へ移行。
+  - `ChoiceRow` から非推奨の `SegmentedButton` を撤去し、Material 3 Expressive の Connected Button Group（`✓` 挿入なし・色と角丸の変化で選択を表現・高さ統一・1 行維持）へ刷新（短い 2〜3 択専用）。
+  - 設定画面の共通部品として、`SettingsScaffold`（`Scaffold`＋`TopAppBar`＋スクロール連動でステータスバー非重なり）、`SettingsSection`（Pixel 設定標準の Segmented List：項目ごと独立角丸コンテナ・2dp 隙間）、`SelectRow`（現在値表示＋`ChoiceDialog`）、`SliderRow`（目盛り＋現在値バッジ）、`CheckboxRow`、`ActionRow` を追加し、`SwitchRow` を行全体タップ対応に修正、`CrashLogSection` の角丸も統一。
+  - 既存の `Section`・`ChoiceRow`・`SwitchRow` のシグネチャ互換は維持し、他アプリが `1.4.0` へ上げた際に破壊的変更が起きないようにする。
+

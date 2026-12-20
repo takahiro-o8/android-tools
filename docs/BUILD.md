@@ -71,7 +71,7 @@ Gradleの版は各リポジトリのGradle wrapper（`gradlew`と`gradle/wrapper
 
 ## 共通部品ライブラリ
 このリポジトリの`library/`。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない。全部品と共通Gradleプラグインが同じ版）。
-- `core`：テーマ（`AppTheme`）・Google Sans・設定画面の部品（`Section`・`SwitchRow`・`ChoiceRow`・`Note`）・停止の記録（`CrashLog`・`CrashLogSection`）・ダイアログ（`MessageDialog`・`ConfirmDialog`・`TextInputDialog`・`ChoiceDialog`・`ProgressDialog`）・角の丸いメニュー（`AppDropdownMenu`・`MenuShape`）
+- `core`：テーマ（`AppTheme`：Material 3 Expressive）・Google Sans・画面枠（`SettingsScaffold`）・設定画面の部品（`SettingsSection`・`Section`・`SwitchRow`・`CheckboxRow`・`SelectRow`・`SliderRow`・`ChoiceRow`・`ActionRow`・`Note`）・停止の記録（`CrashLog`・`CrashLogSection`）・ダイアログ（`MessageDialog`・`ConfirmDialog`・`TextInputDialog`・`ChoiceDialog`・`ProgressDialog`）・角の丸いメニュー（`AppDropdownMenu`・`MenuShape`）
 - `core-prefs`：DataStoreをメモリ上の写しとして同期で読み書きする`SnapshotStore`（SharedPreferencesの形の`SnapshotPrefs`）。以前のSharedPreferencesを同じ名前・同じキーで移したアプリで、ウィジェット・受け手・サービスなど同期で読む処理に使う。画面は`data`のFlowから作る
 - `core-widget`：ウィジェットの文字の共通仕様（Glance）
 - `gradle-plugin`：共通Gradleプラグイン（上）

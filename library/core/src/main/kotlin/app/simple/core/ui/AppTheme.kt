@@ -1,8 +1,10 @@
 package app.simple.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -18,10 +20,12 @@ import androidx.compose.ui.text.font.FontWeight
 
 /**
  * 全アプリ共通のテーマ（android-tools docs/DESIGN.md）。
+ * - Material 3 Expressive（スプリング系モーション）を適用する。
  * - 色は端末の壁紙から作る Dynamic Color。ライトは白、ダークは黒の背景。
  * - ライト・ダークは常に端末に合わせる（アプリ内のテーマ設定は持たない）。
  * - 文字は Pixel の Google Sans。無い端末では標準の sans-serif になる。
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
@@ -31,8 +35,12 @@ fun AppTheme(content: @Composable () -> Unit) {
     } else {
         dynamicLightColorScheme(context).copy(background = Color.White, surface = Color.White)
     }
-    MaterialTheme(colorScheme = scheme, typography = AppTypography) {
-        // MaterialTheme はパレットを設定するだけ。Surface を持たない画面にも前景色を供給する。
+    MaterialExpressiveTheme(
+        colorScheme = scheme,
+        motionScheme = MotionScheme.expressive(),
+        typography = AppTypography,
+    ) {
+        // MaterialExpressiveTheme はパレットを設定するだけ。Surface を持たない画面にも前景色を供給する。
         // 壁紙を表示する Launcher のホームを覆わないよう背景は描かない。
         CompositionLocalProvider(LocalContentColor provides scheme.onSurface, content = content)
     }
