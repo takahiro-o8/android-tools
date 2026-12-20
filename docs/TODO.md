@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Voice Memory**（担当: Antigravity / 外部AI渡しの`.txt`共有統一＆返事のプレーンテキスト化・チェックボックス式ZIP書き出し・日付削除時の期間連動掃除・API推定コスト/上限撤去・Embedding意味検索廃止＆検索横の外部AI検索・要約の「予定・やること」統合＆タイトル改善・カード簡素化＆4ボタンフィルタ行・共通基盤1.4.0適用・ローカル全検証完了、GitHub Actions での正式公開確認待ち / 起点コミット: `5d66c51`）
+（現在、作業中のアプリなし）
 
 ## アプリ一覧
 
@@ -21,10 +21,10 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り3アプリ（File・G widget+・Voice Memory、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.4.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を順次適用する（Launcher・Limitless は 2026-12-20〜21 適用済み。単独で公開ビルドは回さない）。あわせて各アプリ固有の確認済み課題（File の `TopAppBar` スクロール連動・`ChoiceRow` 8 か所・Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、G widget+ の `enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応、Voice Memory の `TopAppBar` スクロール連動・生 `Switch`/`AlertDialog` 統一・AICore/Gemini Nano 及び LiteRT/NPU 検討）もそれぞれの次回修正時に盛り込む。
+- 残り2アプリ（File・G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.4.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を順次適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21 適用済み。単独で公開ビルドは回さない）。あわせて各アプリ固有の確認済み課題（File の `TopAppBar` スクロール連動・`ChoiceRow` 8 か所・Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、G widget+ の `enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）もそれぞれの次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 残り2アプリ（File・G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20 適用済み。この件だけのために単独公開しない）。
-- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化・`SegmentedButton`→標準選択UI置換）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
+- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
 ## オーナーにお願いすること
 
