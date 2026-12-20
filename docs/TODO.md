@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **android-tools（共通基盤）・Launcher**（担当: Antigravity / 着手範囲: `DESIGN.md` を Material 3 Expressive・Android 17〜18 基準へ改定、`app.simple:core` `1.4.0` で Expressive テーマ・Segmented List・Connected Button Group・`SelectRow` / `SliderRow` / `CheckboxRow` / `ActionRow`・`SwitchRow` 全体タップ対応を実装し、Launcher 全設定画面へ適用＋ステータスバー重なり解消＋共通ワークフロー SHA 更新 / 起点コミット: android-tools `7281731`・launcher `caf24d7`）
+- **Launcher**（担当: Antigravity / `DESIGN.md` 改定と共通部品 `1.4.0` 公開完了・Launcher 全設定画面の Material 3 Expressive 刷新とローカル全検証完了、GitHub Actions での正式公開確認待ち / 起点コミット: android-tools `7281731`・launcher `caf24d7`）
 
 ## アプリ一覧
 
@@ -21,10 +21,10 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り2アプリ（File・G widget+、2026-12-06 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.3.4` 以上へ更新する（Launcher は 2026-12-14、Voice Memory は 2026-12-15、Limitless は 2026-12-18 に `1.3.4` 取り込み済み）。あわせて各アプリ固有の最新環境向け最適化（File の Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、Voice Memory の AICore/Gemini Nano 及び LiteRT/NPU 検討、G widget+ の旧分岐削除・Android 15+ 動的プレビュー対応）をそれぞれの次回修正時に盛り込む。これらの件だけのために単独で公開ビルドは回さない。
+- 残り4アプリ（File・G widget+・Limitless・Voice Memory、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.4.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を順次適用する（Launcher は 2026-12-20 先行実装済み。単独で公開ビルドは回さない）。あわせて各アプリ固有の確認済み課題（File の `TopAppBar` スクロール連動・`ChoiceRow` 8 か所・Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、G widget+ の `enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応、Limitless の長文 `ChoiceRow`・`SettingsScaffold`、Voice Memory の `TopAppBar` スクロール連動・生 `Switch`/`AlertDialog` 統一・AICore/Gemini Nano 及び LiteRT/NPU 検討）もそれぞれの次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
-- 残り3アプリ（File・G widget+・Launcher、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版へ更新する（Voice Memory は 2026-12-17 先行適用、Limitless は 2026-12-18 適用済み。この件だけのために単独公開しない）。
-- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化・`SegmentedButton`→`ChoiceRow`置換）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
+- 残り2アプリ（File・G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20 適用済み。この件だけのために単独公開しない）。
+- 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化・`SegmentedButton`→標準選択UI置換）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
 ## オーナーにお願いすること
 
