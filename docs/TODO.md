@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Launcher**（担当: Antigravity / `DESIGN.md` 改定と共通部品 `1.4.0` 公開完了・Launcher 全設定画面の Material 3 Expressive 刷新とローカル全検証完了、GitHub Actions での正式公開確認待ち / 起点コミット: android-tools `7281731`・launcher `caf24d7`）
+（現在、作業中のアプリなし）
 
 ## アプリ一覧
 
