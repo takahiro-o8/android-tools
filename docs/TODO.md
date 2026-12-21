@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Limitless**（担当：AI、起点 `119846e`、2026-12-21）：アプリ使用中表示の Antigravity 対象を公式 Android アプリ（`com.google.android.apps.antigravity`）へ変更（ローカル全検証完了・公開確認待ち）
+- **Limitless**（担当：AI、起点 `119846e`、2026-12-21）：Antigravity 公式アプリ（`com.google.android.apps.antigravity`）対応・ホーム背景統一・UI 整理・警告解消（ローカル全検証完了・公開確認待ち）
 
 ## アプリ一覧
 
