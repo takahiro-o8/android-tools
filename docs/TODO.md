@@ -32,7 +32,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 - Limitlessの `auth-ux-overhaul` ブランチの削除（中身はすべてmainに入っている。2026-12-04確認。この開発環境からはブランチを消せない）。
 
 ## 作業環境の注意
-- `gh api` でActionsの実行結果・Releasesを読める。
+- `gh api` や `gh run view <ID> --json status,conclusion,jobs` でActionsの実行結果・Releasesを読める。Actionsの完了監視に `gh run watch` は使わない（Fine-grainedトークンは `checks:read` 非対応で毎回 `403 Forbidden` が出るため、完了確認は `gh run view <ID> --json status,conclusion` や `gh api` を使う）。
 - ローカルビルド：`bash scripts/setup-local-build.sh`（[BUILD.md](BUILD.md#ローカルでのビルドaiの開発環境)）。Maven Centralの429はGoogleのミラーで回避、`LC_ALL=C.UTF-8`、メモリ不足なら `--no-daemon --max-workers=2`。
 - 最新の安定版の確認は Google Maven と Maven Central の `maven-metadata.xml` を読む。
 - ブランチの削除と強制Pushはこの環境からはできない。
