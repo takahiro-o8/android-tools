@@ -6,6 +6,7 @@
 
 - **File**（担当：AI、着手日：2026-12-25、起点コミット：`924efa1`）：MailGates ワンタップ保存・Gmail IMAP 同一スレッドパスワード自動取得・自動解凍＆元書庫削除・自動オープン、共通基盤 `1.4.0`・Expressive 設定画面・日付版数ワークフロー・Play サービス版 ML Kit・旧 PDF 分岐削除の実装・ローカル全検証完了、正式公開ワークフロー確認待ち
 - **Voice Memory**（担当：AI、着手日：2026-12-25、起点コミット：`24199a5`）：Gemini コピー復帰時のクリップボード自動取り込み根本修正・改善（`onWindowFocusChanged(true)`＋メインスレッド読み取り、`App.kt` 一本化、通知抑制、送信状態と対象 ID 永続化、複数コードブロック・書式ブレ対応、失敗時案内）
+- **Limitless**（担当：AI、着手日：2026-12-25、起点コミット：`c75b5b6`）：ウィジェット即時直接反映（`GlanceRemoteViews`＋`AppWidgetManager.updateAppWidget` 直列合流化・リサイズ/テーマ/更新間隔統一）、タスク切り替え非表示修正（`WidgetActionActivity` の `taskAffinity` 分離＋直接起動）、案Aのウィジェット選択・非表示欄UI見直し（UI-1〜3）・保存原子化と永続化保証（B-1・B-2）
 
 
 ## アプリ一覧
