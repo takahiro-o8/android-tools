@@ -4,7 +4,6 @@
 
 ## 作業中
 
-- **File**（担当：AI、着手日：2026-12-25、起点コミット：`924efa1`）：MailGates ワンタップ保存・Gmail IMAP 同一スレッドパスワード自動取得・自動解凍＆元書庫削除・自動オープン、共通基盤 `1.4.0`・Expressive 設定画面・日付版数ワークフロー・Play サービス版 ML Kit・旧 PDF 分岐削除の実装・ローカル全検証完了、正式公開ワークフロー確認待ち
 - **Voice Memory**（担当：AI、着手日：2026-12-25、起点コミット：`24199a5`）：Gemini コピー復帰時のクリップボード自動取り込み根本修正・改善（`onWindowFocusChanged(true)`＋メインスレッド読み取り、`App.kt` 一本化、通知抑制、送信状態と対象 ID 永続化、複数コードブロック・書式ブレ対応、失敗時案内）
 - **Limitless**（担当：AI、着手日：2026-12-25、起点コミット：`c75b5b6`）：ウィジェット即時直接反映（`GlanceRemoteViews`＋`AppWidgetManager.updateAppWidget` 直列合流化・リサイズ/テーマ/更新間隔統一）、タスク切り替え非表示修正（`WidgetActionActivity` の `taskAffinity` 分離＋直接起動）、案Aのウィジェット選択・非表示欄UI見直し（UI-1〜3）・保存原子化と永続化保証（B-1・B-2）
 
@@ -24,9 +23,9 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り2アプリ（File・G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.4.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を順次適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21 適用済み。単独で公開ビルドは回さない）。あわせて各アプリ固有の確認済み課題（File の `TopAppBar` スクロール連動・`ChoiceRow` 8 か所・Play サービス版 ML Kit・旧 PDF 分岐削除・重複 `packaging` 削除、G widget+ の `enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）もそれぞれの次回修正時に盛り込む。
+- 残り1アプリ（G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.4.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21、File は 2026-12-25 適用済み。単独で公開ビルドは回さない）。あわせて G widget+ 固有の確認済み課題（`enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）も次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
-- 残り2アプリ（File・G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20 適用済み。この件だけのために単独公開しない）。
+- 残り1アプリ（G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20、File は 2026-12-25 適用済み。この件だけのために単独公開しない）。
 - 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
 ## オーナーにお願いすること
