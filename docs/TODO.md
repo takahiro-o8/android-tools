@@ -4,7 +4,8 @@
 
 ## 作業中
 
-（現在なし）
+- **File**（担当：AI、着手日：2026-12-27、起点コミット：`8c00500`）：MailGates の `SiteClient` Keep-Alive 5 秒切断対策（`Connection: close`＋接続プール無効化）と回帰テスト
+
 
 ## アプリ一覧
 
