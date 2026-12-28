@@ -4,7 +4,7 @@
 
 ## 作業中
 
-（現在なし）
+- **File**（担当: Antigravity / 起点: `b5c0e34`）：ビューアー上下オーバーレイのタッチ遮断バグ修正（`blockTouch` の `Main` パス `consume()` 撤去・実 `MotionEvent` 回帰テスト追加）
 
 
 ## アプリ一覧
