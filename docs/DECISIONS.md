@@ -155,4 +155,16 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
   - `DECISION=AUTO_OK`（終了コード 0）なら GO 後の正式公開・手動検証ビルドを確認なしで自動実行し、完了報告に判定時点の消化率とペースメーカーを記載する。
   - `DECISION=CONFIRM_REQUIRED`（終了コード 1）または取得失敗・スクリプト未取得時は安全側で従来どおりオーナー確認をとる。GO 前に開発しない原則と「手元でできることは手元でやる」方針は維持する。
 
-
+## 2026-12-29 全アプリ共通の GitHub Releases 連携サイレント自己更新（`app.simple:core-updater` 1.5.0）を導入
+- 背景：外部アップデータに頼らず、既存 5 アプリおよび今後の新規アプリすべてで GitHub Releases の最新版を自動検知し、確認ダイアログなしで自己更新＋手動 1 タップ更新できる仕組みを導入したいというオーナー要望。
+- オーナー指示（GO）：
+  - 共通基盤（`android-tools/library/core-updater`）として独立モジュール化し、全アプリへ横展開・新規アプリへ標準装備する。
+  - 定期更新は **15分おき・モバイル通信可（`NetworkType.CONNECTED`）・端末アイドル時（`setRequiresDeviceIdle(true)`）・低バッテリー除外**。`ETag`（`If-None-Match`）による `304 Not Modified` で API 消費と通信量を抑え、フォアグラウンド表示中およびアプリ固有ガード（`canInstallNow`）で操作中や録音中の強制再起動を防ぐ。
+  - 自己更新の完了時（`ACTION_MY_PACKAGE_REPLACED`＋自己更新マーカー一致時）および確認待ちフォールバック時（バックグラウンドでの `STATUS_PENDING_USER_ACTION`）に通知を出す。
+  - 既存 5 アプリは単独で修正・公開せず、次に開発するアプリから自然体で組み込む。
+  - 対象 OS は引き続き Android 17 以上専用の方針（`core-updater` 本体には旧 OS 向け分岐を入れない。`MIN_SDK=37` への引き上げは Robolectric の API 37 正式安定版対応待ちを維持）。
+- 設計の要点：
+  - Private リポジトリ対応として、Fine-grained PAT（対象リポジトリ限定・`Contents: Read-only`）を Android Keystore（AES-256-GCM）で端末内暗号化して DataStore へ保存。APK ダウンロードは Assets API（`Accept: application/octet-stream`）の 302 リダイレクト先へ `Authorization` ヘッダーを外して取得する 2 段階方式。
+  - 共通ビルドが出力する Release 本文の `Verified-APK` の `versionCode` を優先比較（フォールバックは `yy.mm.dd[b-z]`／旧 `x.y.z`）。コミット前に APK のアプリID・`longVersionCode`・署名証明書 SHA-256 を事前検証し、`PackageInstaller`（`USER_ACTION_NOT_REQUIRED`）＋明示的 `PendingIntent`（`FLAG_MUTABLE`）で適用する。
+  - `UpdateCheckWorker` は DI 非依存の標準 `CoroutineWorker` とし、`HiltWorkerFactory` を使うアプリ（G widget+ 等）とも衝突せず組み込めるようにする。
+  - 設定 UI は `DESIGN.md` 準拠の `AutoUpdateSection()` を 1 行で配置する構成（`CrashLog.install` / `CrashLogSection` と統一）。

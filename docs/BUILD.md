@@ -68,25 +68,28 @@ Gradleの版は各リポジトリのGradle wrapper（`gradlew`と`gradle/wrapper
 2. Git外の開発環境で `python3 scripts/generate-new-app-signing-txt.py --repo OWNER/NEWAPP --application-id APP_ID --alias APP_ALIAS --output /安全な場所/新規ディレクトリ` を実行する（JDKのkeytoolが必要）。生成したBase64とパスワードのTXTはオーナーに安全に渡し、公開証明書SHA-256を記録する。
 3. オーナーが Settings → Secrets and variables → Actions → New repository secret で、生成された2件のSecretを登録する。
 4. テンプレートのAPP_NAME、APP_ALIAS、APP_APPLICATION_ID、APP_CERT_SHA256、APP_KEYSTORE_BASE64_SECRET、APP_KEYSTORE_PASSWORD_SECRETと共通ワークフローのSHAを確定する。
-5. mainで署名付き検証を行い、完成時に明示的な公開要求を出す。既存アプリの鍵は新規生成しない。
+5. 共通部品 `app.simple:core` と `app.simple:core-updater` を入れ、`Application.onCreate` で `CrashLog.install(this)` と `AppUpdater.install(this, repo = "takahiro-o8/<repo>")` を呼び、設定画面に `AutoUpdateSection()` と `CrashLogSection()` を置く。
+6. mainで署名付き検証を行い、完成時に明示的な公開要求を出す。既存アプリの鍵は新規生成しない。
 
 ## 共通部品ライブラリ
 このリポジトリの`library/`。mainで`library/version.properties`の版を上げると、Actions「共通部品ライブラリ」がテスト・lintのうえ`maven`ブランチへ公開する（同じ版は二度公開しない。全部品と共通Gradleプラグインが同じ版）。
 - `core`：テーマ（`AppTheme`：Material 3 Expressive）・Google Sans・画面枠（`SettingsScaffold`）・設定画面の部品（`SettingsSection`・`Section`・`SwitchRow`・`CheckboxRow`・`SelectRow`・`SliderRow`・`ChoiceRow`・`ActionRow`・`Note`）・停止の記録（`CrashLog`・`CrashLogSection`）・ダイアログ（`MessageDialog`・`ConfirmDialog`・`TextInputDialog`・`ChoiceDialog`・`ProgressDialog`）・角の丸いメニュー（`AppDropdownMenu`・`MenuShape`）
 - `core-prefs`：DataStoreをメモリ上の写しとして同期で読み書きする`SnapshotStore`（SharedPreferencesの形の`SnapshotPrefs`）。以前のSharedPreferencesを同じ名前・同じキーで移したアプリで、ウィジェット・受け手・サービスなど同期で読む処理に使う。画面は`data`のFlowから作る
+- `core-updater`：GitHub Releases連携のサイレント自己更新（`AppUpdater`・`AutoUpdateSection`・`UpdateCheckWorker`・`InstallResultReceiver`・`UpdateReplacedReceiver`）。`Verified-APK` の `versionCode`（フォールバックで日付版 `yy.mm.dd[b-z]`／旧 `x.y.z`）を比較し、PrivateリポジトリのAPKをAssets APIの2段階ダウンロードで取得してアプリID・版数・署名証明書を事前検証のうえ `PackageInstaller`（`USER_ACTION_NOT_REQUIRED`）で自動適用する。定期確認はWorkManagerで15分おき・モバイル通信可・端末アイドル時・`ETag`（304節約）・フォアグラウンドおよびアプリ固有ガード（`canInstallNow`）で保護。トークン（Fine-grained PAT、`Contents: Read-only`）はAndroid Keystore（AES-256-GCM）で暗号化保存。更新完了時と確認待ち時は通知を出す
 - `core-widget`：ウィジェットの文字の共通仕様（Glance）
 - `gradle-plugin`：共通Gradleプラグイン（上）
 
 ```kotlin
 // app/build.gradle.kts
-implementation("app.simple:core:1.3.3")
-implementation("app.simple:core-prefs:1.3.3")  // 設定の写しを使うアプリだけ
-implementation("app.simple:core-widget:1.3.3") // 自作ウィジェットがあるアプリだけ
+implementation("app.simple:core:1.5.0")
+implementation("app.simple:core-updater:1.5.0") // 全アプリ標準のサイレント自己更新
+implementation("app.simple:core-prefs:1.5.0")   // 設定の写しを使うアプリだけ
+implementation("app.simple:core-widget:1.5.0")  // 自作ウィジェットがあるアプリだけ
 ```
 
 KotlinはComposeのプラグイン（`org.jetbrains.kotlin.plugin.compose`）で版が決まる。入れないとAGP付属の古いKotlinになり、共通部品を読めない。`core`はCompose BOMとMaterial 3を`api`で渡す。
 
-`Application.onCreate`の最初で`CrashLog.install(this)`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`CrashLogSection()`を置く。複数のアプリで同じ部品が要るときは、アプリに書かずにここへ足す。
+`Application.onCreate`の最初で`CrashLog.install(this)`と`AppUpdater.install(this, repo = "takahiro-o8/<repo>")`を呼び、画面全体を`AppTheme { }`で包み、設定画面に`AutoUpdateSection()`と`CrashLogSection()`を置く。複数のアプリで同じ部品が要るときは、アプリに書かずにここへ足す。
 
 ## ライブラリの自動更新
 各アプリに`.github/dependabot.yml`と`.github/workflows/dependencies.yml`（[templates/github/dependabot.yml](../templates/github/dependabot.yml)、[templates/workflows/dependencies.yml](../templates/workflows/dependencies.yml)）を置く。Dependabotが毎月1回、共通部品・共通Gradleプラグイン・Gradle wrapperを含む全ライブラリをまとめて最新版にするPRを作り、共通ワークフロー`dependency-update.yml`が正式公開と同じ検査（単体テスト・`lintRelease`・R8を含む配布版ビルド）を通したら自動で取り込み、mainの検証ビルドを起動する。作業中の変更を誤公開しないため、自動取り込みだけでは正式公開しない。

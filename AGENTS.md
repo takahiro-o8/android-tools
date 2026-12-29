@@ -76,7 +76,7 @@
 - 保存：設定はDataStore、構造のあるデータはRoom、JSONはkotlinx.serialization。
 - 通信はOkHttp、画像の読み込みはCoil、定期・バックグラウンド処理はWorkManager、自作ウィジェットはGlance。
 - ビルド設定の共通部分（SDK・JDK・版数・署名・R8）は共通Gradleプラグイン`app.simple.android-app`に任せ、アプリには固有の設定だけを書く（[docs/BUILD.md](docs/BUILD.md#共通gradleプラグイン)）。SDK・JDKの版は[android-sdk.properties](android-sdk.properties)だけで決める。Gradleの版は各リポジトリのwrapper。
-- 共通部品ライブラリ（`app.simple:core`ほか、[docs/BUILD.md](docs/BUILD.md#共通部品ライブラリ)）のテーマ・設定部品・ダイアログ・メニュー・停止の記録・設定の写しを使う。複数のアプリで同じものが要るときは、アプリに書かずにライブラリへ足す。
+- 共通部品ライブラリ（`app.simple:core`ほか、[docs/BUILD.md](docs/BUILD.md#共通部品ライブラリ)）のテーマ・設定部品・ダイアログ・メニュー・停止の記録・設定の写し・自動更新（`app.simple:core-updater`）を使う。複数のアプリで同じものが要るときは、アプリに書かずにライブラリへ足す。
 - 外部ライブラリは自由に使ってよい。広く使われ、保守されているものを選ぶ。
 - 画面・ウィジェット・フォントは[docs/DESIGN.md](docs/DESIGN.md)に従う。
 - 鍵・パスワード・トークン・メール本文・個人データをGit・ログ・チャットに出さない。オーナーの個人名をコード・アプリ名・証明書・資料に入れない。
