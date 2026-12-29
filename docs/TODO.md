@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Launcher**（担当：AI、着手日：2026-12-29、起点コミット：`cb15911`）：`app.simple:core-updater:1.5.0` 組み込み、横画面のホーム＆ドック配置・アイコンサイズ・検索バー・カットアウト・フォルダ・削除バーのズレ修正、Pixel Now Playing 起動先対応を実装・ローカル全検査（27スイート・142件）合格済み。GitHub Actions 無料枠が安全上限 1,800 分超過見込み（`CONFIRM_REQUIRED`）のため正式公開の実行承認待ち。
+（現在なし）
 
 ## アプリ一覧
 
@@ -21,7 +21,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 全5アプリ（File・G widget+・Launcher・Limitless・Voice Memory、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（この件だけのために単独公開しない。Voice Memory は録音・文字起こし中の `canInstallNow` ガード、File は転送・圧縮中ガード、Launcher は `CrashLog.optional`＋安全モード除外を付ける）。
+- 残り4アプリ（File・G widget+・Limitless・Voice Memory、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（Launcher は 2026-12-29 適用・公開済み。この件だけのために単独公開しない。Voice Memory は録音・文字起こし中の `canInstallNow` ガード、File は転送・圧縮中ガードを付ける）。
 - 残り1アプリ（G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.5.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21、File は 2026-12-25 適用済み。単独で公開ビルドは回さない）。あわせて G widget+ 固有の確認済み課題（`enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）も次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 残り1アプリ（G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20、File は 2026-12-25 適用済み。この件だけのために単独公開しない）。
