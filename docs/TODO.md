@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Voice Memory**（担当: Antigravity / 起点 `348551e`）：日常的な一時停止 3 種（再生・通話・他アプリ）の通知チャンネル分離（ID 13 専用分離＋設定導線）と、共通基盤 `1.5.0` / `app.simple:core-updater` 組み込み（録音・文字起こし・要約実行中の延期ガード付き）
+- **Voice Memory**（担当: Antigravity / 起点 `348551e`）：日常的な一時停止 3 種（再生・通話・他アプリ）の通知チャンネル分離と共通基盤 `1.5.0` / `core-updater` 組み込みの実装・ローカル検証完了。Actions 予算判定が `CONFIRM_REQUIRED`（1,845→1,857分 / 安全上限 1,800分）のため正式公開のオーナー確認待ち。
 
 ## アプリ一覧
 
@@ -21,7 +21,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り4アプリ（File・G widget+・Limitless・Voice Memory、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（Launcher は 2026-12-29 適用・公開済み。この件だけのために単独公開しない。Voice Memory は録音・文字起こし中の `canInstallNow` ガード、File は転送・圧縮中ガードを付ける）。
+- 残り3アプリ（File・G widget+・Limitless、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（Launcher は 2026-12-29 適用・公開済み、Voice Memory は 2026-12-29 実装済み・公開待ち。この件だけのために単独公開しない。File は転送・圧縮中ガードを付ける）。
 - 残り1アプリ（G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.5.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21、File は 2026-12-25 適用済み。単独で公開ビルドは回さない）。あわせて G widget+ 固有の確認済み課題（`enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）も次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 残り1アプリ（G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20、File は 2026-12-25 適用済み。この件だけのために単独公開しない）。
