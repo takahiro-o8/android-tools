@@ -4,7 +4,7 @@
 
 ## 作業中
 
-（現在なし）
+- **Limitless**（担当：AI・起点コミット `cc01dd9`・着手日 2026-12-30）：ロック中表示／使用中表示の状態同期を一本化（`ACTION_USER_PRESENT` の `RECEIVER_EXPORTED` 分離登録・単一 `reconcile()` 化・不要な `lockDismissed` 廃止）、共通部品 `1.5.0`＋`app.simple:core-updater` 組み込み、旧未使用通知チャンネル（`floating_usage`・`short_monitoring`）削除。
 
 ## アプリ一覧
 
