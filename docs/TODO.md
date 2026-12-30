@@ -4,7 +4,7 @@
 
 ## 作業中
 
-- **Limitless**（担当：AI・起点コミット `cc01dd9`・着手日 2026-12-30）：ロック中表示／使用中表示の状態同期一本化（`ACTION_USER_PRESENT` 分離登録・単一 `reconcile()`・`lockDismissed` 廃止）、共通部品 `1.5.0`＋`app.simple:core-updater` 組み込み、旧未使用チャンネル削除の実装・ローカル全検証完了（Actions 無料枠安全上限超過のため公開承認待ち）。
+（現在なし）
 
 ## アプリ一覧
 
@@ -21,7 +21,7 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 残り3アプリ（File・G widget+・Limitless、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（Launcher は 2026-12-29、Voice Memory は 2026-12-30 適用・公開済み。この件だけのために単独公開しない。File は転送・圧縮中ガードを付ける）。
+- 残り2アプリ（File・G widget+、2026-12-29 オーナー指示）：次回の修正時に共通部品・共通Gradleプラグインを `1.5.0` 以上へ更新し、`app.simple:core-updater`（`AppUpdater.install`・`AutoUpdateSection`）を組み込む（Launcher は 2026-12-29、Voice Memory・Limitless は 2026-12-30 適用・公開済み。この件だけのために単独公開しない。File は転送・圧縮中ガードを付ける）。
 - 残り1アプリ（G widget+、2026-12-20 オーナー指示）：次回の修正時に共通Gradleプラグイン（`app.simple.android-app`）および共通部品（`app.simple:core*`）を `1.5.0` 以上へ更新し、[DESIGN.md](DESIGN.md) の新方針（Material 3 Expressive テーマ、`SettingsScaffold`＋`TopAppBar` スクロール連動によるステータスバー非重なり、`SettingsSection` Segmented List、用途別選択 UI `SelectRow`/`SliderRow`/`CheckboxRow`/Connected Button Group 版 `ChoiceRow`）を適用する（Launcher・Limitless・Voice Memory は 2026-12-20〜21、File は 2026-12-25 適用済み。単独で公開ビルドは回さない）。あわせて G widget+ 固有の確認済み課題（`enableEdgeToEdge()`・`LargeTopAppBar` スクロール連動・`themes.xml`・`CrashLogSection`・モード切替・旧分岐削除・Android 15+ 動的プレビュー対応）も次回修正時に盛り込む。
 - 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 残り1アプリ（G widget+、2026-12-17 オーナー指示）：次回の修正時に共通ワークフロー参照 SHA を日付ベース採番（`yy.mm.dd` / `b,c,...`）対応版（`0d91c9c` 以降）へ更新する（Voice Memory は 2026-12-17、Limitless は 2026-12-18、Launcher は 2026-12-20、File は 2026-12-25 適用済み。この件だけのために単独公開しない）。
