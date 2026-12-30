@@ -5,7 +5,7 @@
 確認なしで自動実行してよいか（AUTO_OK）か、オーナー確認が必要か（CONFIRM_REQUIRED）を返す。
 
 終了コード:
-  0: AUTO_OK（ペースメーカー以下・安全上限以下・Artifacts 容量以内）
+  0: AUTO_OK（ペースメーカー以下・月間無料枠以内・Artifacts 容量以内）
   1: CONFIRM_REQUIRED（いずれかを超過、または API 取得失敗で判定不能）
   2: CLI 引数エラー
 """
@@ -24,7 +24,7 @@ import sys
 from typing import Any, Callable
 
 DEFAULT_MONTHLY_LIMIT = 2000
-DEFAULT_SAFE_LIMIT = 1800
+DEFAULT_SAFE_LIMIT = DEFAULT_MONTHLY_LIMIT
 DEFAULT_MINUTES_PER_RUN = 12
 DEFAULT_ARTIFACT_LIMIT_MB = 500.0
 DEFAULT_ARTIFACT_SAFE_MB = 400.0
@@ -180,7 +180,7 @@ def evaluate_budget(
     planned_runs: int = 1,
     minutes_per_run: int = DEFAULT_MINUTES_PER_RUN,
     monthly_limit: int = DEFAULT_MONTHLY_LIMIT,
-    safe_limit: int = DEFAULT_SAFE_LIMIT,
+    safe_limit: int | None = None,
     artifact_limit_mb: float = DEFAULT_ARTIFACT_LIMIT_MB,
     artifact_safe_mb: float = DEFAULT_ARTIFACT_SAFE_MB,
     reset_day: int = DEFAULT_RESET_DAY,
@@ -192,7 +192,8 @@ def evaluate_budget(
         raise ValueError("minutes_per_run は 1 以上を指定してください")
     if monthly_limit <= 0:
         raise ValueError("monthly_limit は 1 以上を指定してください")
-    if safe_limit <= 0:
+    effective_safe_limit = monthly_limit if safe_limit is None else safe_limit
+    if effective_safe_limit <= 0:
         raise ValueError("safe_limit は 1 以上を指定してください")
 
     cycle_start, cycle_end, elapsed_days, total_days = compute_cycle_window(
@@ -218,11 +219,16 @@ def evaluate_budget(
             f"予定後消化率 {projected_pct:.1f}%（{projected_minutes:,}分）が"
             f"ペースメーカー {pacemaker_pct:.1f}%（{pacemaker_minutes:,.0f}分）を超過"
         )
-    if projected_minutes > safe_limit:
-        safe_pct = (safe_limit / monthly_limit) * 100.0
-        reasons.append(
-            f"予定後合計 {projected_minutes:,}分 が安全上限 {safe_limit:,}分（{safe_pct:.0f}%）を超過"
-        )
+    if projected_minutes > effective_safe_limit:
+        if effective_safe_limit == monthly_limit:
+            reasons.append(
+                f"予定後合計 {projected_minutes:,}分 が月間無料枠 {monthly_limit:,}分（100%）を超過"
+            )
+        else:
+            safe_pct = (effective_safe_limit / monthly_limit) * 100.0
+            reasons.append(
+                f"予定後合計 {projected_minutes:,}分 が安全上限 {effective_safe_limit:,}分（{safe_pct:.0f}%）を超過"
+            )
     if artifact_mb > artifact_safe_mb:
         art_safe_pct = (artifact_safe_mb / artifact_limit_mb) * 100.0
         reasons.append(
@@ -246,7 +252,7 @@ def evaluate_budget(
         planned_minutes=planned_minutes,
         projected_minutes=projected_minutes,
         monthly_limit=monthly_limit,
-        safe_limit=safe_limit,
+        safe_limit=effective_safe_limit,
         used_pct=used_pct,
         projected_pct=projected_pct,
         artifact_mb=artifact_mb,
@@ -262,8 +268,12 @@ def format_summary(result: BudgetResult, *, verbose: bool = False) -> str:
     """AI のトークン消費を抑えた短い要約テキストを生成する。"""
     cycle_end_inclusive = (result.cycle_end - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
     cycle_start_str = result.cycle_start.strftime("%Y-%m-%d")
-    safe_pct = (result.safe_limit / result.monthly_limit) * 100.0
     active_note = f"（うち進行中{result.active_runs}件）" if result.active_runs else ""
+    safe_part = (
+        f" / 安全上限: {result.safe_limit:,}分 ({(result.safe_limit / result.monthly_limit) * 100.0:.0f}%)"
+        if result.safe_limit != result.monthly_limit
+        else ""
+    )
 
     lines = [
         f"DECISION={result.decision}",
@@ -274,8 +284,8 @@ def format_summary(result: BudgetResult, *, verbose: bool = False) -> str:
         ),
         (
             f"ペースメーカー: {result.pacemaker_pct:.1f}% "
-            f"({result.elapsed_days}/{result.total_days}日, UTC {cycle_start_str}〜{cycle_end_inclusive}) / "
-            f"安全上限: {result.safe_limit:,}分 ({safe_pct:.0f}%)"
+            f"({result.elapsed_days}/{result.total_days}日, UTC {cycle_start_str}〜{cycle_end_inclusive})"
+            f"{safe_part}"
         ),
         (
             f"Artifacts: {result.artifact_mb:.1f}MB/{result.artifact_limit_mb:.0f}MB "
@@ -465,8 +475,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--safe-limit",
         type=int,
-        default=DEFAULT_SAFE_LIMIT,
-        help="自動実行の安全上限分数（既定: 1800）",
+        default=None,
+        help="自動実行の上限分数（省略時は --monthly-limit と同値）",
     )
     parser.add_argument(
         "--artifact-limit-mb",

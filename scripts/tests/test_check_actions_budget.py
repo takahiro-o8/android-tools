@@ -133,13 +133,35 @@ class EvaluateBudgetTest(unittest.TestCase):
         self.assertEqual(res.decision, "CONFIRM_REQUIRED")
         self.assertTrue(any("ペースメーカー" in r for r in res.reasons))
 
-    def test_confirm_required_when_projected_exceeds_safe_limit_at_month_end(self):
+    def test_auto_ok_above_90_percent_at_month_end_within_pacemaker_and_monthly_limit(self):
         now = datetime.datetime(2026, 12, 31, 12, 0, tzinfo=datetime.timezone.utc)
-        # 月末なのでペースメーカーは 100% (2000分) だが、安全上限 1800分 を超過
-        repos = [RepoUsage("file", 150, 0, 1795, 0, 0)]
+        # 月末なのでペースメーカーは 100% (2000分)。90%安全上限は撤廃済みのため 1900分でも AUTO_OK
+        repos = [RepoUsage("file", 150, 0, 1888, 0, 0)]
         res = evaluate_budget(per_repo=repos, now_utc=now, planned_runs=1, minutes_per_run=12)
-        self.assertEqual(res.decision, "CONFIRM_REQUIRED")
-        self.assertTrue(any("安全上限" in r for r in res.reasons))
+        self.assertEqual(res.decision, "AUTO_OK")
+        self.assertEqual(res.projected_minutes, 1900)
+        self.assertNotIn("安全上限:", format_summary(res))
+
+        # 2000分を超過すると CONFIRM_REQUIRED
+        over = evaluate_budget(
+            per_repo=[RepoUsage("file", 166, 0, 1995, 0, 0)],
+            now_utc=now,
+            planned_runs=1,
+            minutes_per_run=12,
+        )
+        self.assertEqual(over.decision, "CONFIRM_REQUIRED")
+        self.assertTrue(any("月間無料枠" in r for r in over.reasons))
+
+        # 明示的に safe_limit を指定した場合のみ任意上限が効く
+        custom = evaluate_budget(
+            per_repo=repos,
+            now_utc=now,
+            planned_runs=1,
+            minutes_per_run=12,
+            safe_limit=1800,
+        )
+        self.assertEqual(custom.decision, "CONFIRM_REQUIRED")
+        self.assertTrue(any("安全上限" in r for r in custom.reasons))
 
     def test_confirm_required_when_artifacts_exceed_safe_limit(self):
         now = datetime.datetime(2026, 12, 20, 0, 0, tzinfo=datetime.timezone.utc)

@@ -168,3 +168,8 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
   - 共通ビルドが出力する Release 本文の `Verified-APK` の `versionCode` を優先比較（フォールバックは `yy.mm.dd[b-z]`／旧 `x.y.z`）。コミット前に APK のアプリID・`longVersionCode`・署名証明書 SHA-256 を事前検証し、`PackageInstaller`（`USER_ACTION_NOT_REQUIRED`）＋明示的 `PendingIntent`（`FLAG_MUTABLE`）で適用する。
   - `UpdateCheckWorker` は DI 非依存の標準 `CoroutineWorker` とし、`HiltWorkerFactory` を使うアプリ（G widget+ 等）とも衝突せず組み込めるようにする。
   - 設定 UI は `DESIGN.md` 準拠の `AutoUpdateSection()` を 1 行で配置する構成（`CrashLog.install` / `CrashLogSection` と統一）。
+
+## 2026-12-30 GitHub Actions 無料枠判定の 90%（1,800 分）安全上限を撤廃
+- 背景：月末（28〜31 日）にペースメーカー（90.3%〜100%）を下回っている状態でも、90%（1,800 分）の安全上限で毎回 `CONFIRM_REQUIRED` となっていた。
+- オーナー指示：「安全設計90%は今後不要」。
+- 決定内容：`scripts/check-actions-budget.py` の既定 `safe_limit` を月間無料枠と同値（2,000 分＝100%）へ変更し、予定後合計がペースメーカー以下かつ月間無料枠（2,000 分）・Artifacts 安全上限（400 MB）以内であれば `DECISION=AUTO_OK` とする（`--safe-limit` を明示指定した場合の上書き互換は維持）。`AGENTS.md` と単体テストを更新。
