@@ -1,0 +1,152 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.simple",
+    "module": "core-updater",
+    "version": "1.6.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "app.simple",
+          "module": "core",
+          "version": {
+            "requires": "1.6.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-updater-1.6.0.aar",
+          "url": "core-updater-1.6.0.aar",
+          "size": 207420,
+          "sha512": "cf75685122742146f7cb49b0cb57ea751f93f893320862bdbce49aabbe37c5b04bb0129f10a7db5512120528cee4f69e8aca09007f6056210878908120875aa2",
+          "sha256": "3722d350ee6d4b7b77e5b0c24780a835f6da4ecb7a63623ecac42dd017b6a236",
+          "sha1": "891955df5fff7e13fb0d0075d663ab693558b689",
+          "md5": "ae784aad6162d7ad603f91d2ef077c09"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.activity",
+          "module": "activity-compose",
+          "version": {
+            "requires": "1.13.1"
+          }
+        },
+        {
+          "group": "androidx.work",
+          "module": "work-runtime-ktx",
+          "version": {
+            "requires": "2.12.0"
+          }
+        },
+        {
+          "group": "androidx.datastore",
+          "module": "datastore-preferences",
+          "version": {
+            "requires": "1.3.0"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "5.5.1"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.13.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-android",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "app.simple",
+          "module": "core",
+          "version": {
+            "requires": "1.6.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "core-updater-1.6.0.aar",
+          "url": "core-updater-1.6.0.aar",
+          "size": 207420,
+          "sha512": "cf75685122742146f7cb49b0cb57ea751f93f893320862bdbce49aabbe37c5b04bb0129f10a7db5512120528cee4f69e8aca09007f6056210878908120875aa2",
+          "sha256": "3722d350ee6d4b7b77e5b0c24780a835f6da4ecb7a63623ecac42dd017b6a236",
+          "sha1": "891955df5fff7e13fb0d0075d663ab693558b689",
+          "md5": "ae784aad6162d7ad603f91d2ef077c09"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "core-updater-1.6.0-sources.jar",
+          "url": "core-updater-1.6.0-sources.jar",
+          "size": 23845,
+          "sha512": "907f73a76a0fdca94349a9677a1eea9b6c54dccd81724e1dba488ce46a7b69b78369eaa29d8770cc493b53f4fbf42d4710223741679b51684c2d9366b71dbc01",
+          "sha256": "786be8c5b6744aff372ac4db051d6c38a0f7fe5c57d3cac401ae8ec6c7fd4eae",
+          "sha1": "458ad9765a1a39a53fea3b1e295b1c89f2bfaa9f",
+          "md5": "ab07cad533690fc07c19aeb7f94255ad"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.simple",
+    "module": "gradle-plugin",
+    "version": "1.6.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gradle-plugin-1.6.0.jar",
+          "url": "gradle-plugin-1.6.0.jar",
+          "size": 18273,
+          "sha512": "c58591e75634c87900eb8612f607f4d3b025ec435c5d4305e8974ddc269ae31b0fe1d17559a6882422ab36dd5c5cdf3cc8c01f21cb5dd258167e994533ed5276",
+          "sha256": "25b2a61d55f33e3c9ff2a06eb9ce1b315aac8e797d1f54c5f142f1c58cc9a26a",
+          "sha1": "04b1fa3f773211aedd72d4d8990f805329a6c531",
+          "md5": "5955f189a63b7de05b1aa82e834719a6"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.5.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "gradle-plugin-1.6.0.jar",
+          "url": "gradle-plugin-1.6.0.jar",
+          "size": 18273,
+          "sha512": "c58591e75634c87900eb8612f607f4d3b025ec435c5d4305e8974ddc269ae31b0fe1d17559a6882422ab36dd5c5cdf3cc8c01f21cb5dd258167e994533ed5276",
+          "sha256": "25b2a61d55f33e3c9ff2a06eb9ce1b315aac8e797d1f54c5f142f1c58cc9a26a",
+          "sha1": "04b1fa3f773211aedd72d4d8990f805329a6c531",
+          "md5": "5955f189a63b7de05b1aa82e834719a6"
+        }
+      ]
+    }
+  ]
+}
