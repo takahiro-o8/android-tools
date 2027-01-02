@@ -15,15 +15,29 @@ if [ ! -x sdk/cmdline-tools/latest/bin/sdkmanager ]; then
 fi
 # shellcheck disable=SC2086
 { yes || true; } | sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$ENV_DIR/sdk" $packages >/dev/null
-# Maven Central が429を返す環境のため、Googleのミラーを先に使う（リポジトリには入れない）。
+# Maven Central が429を返す環境のため、android-tools の maven と Googleのミラーを先に使う（リポジトリには入れない）。
 mkdir -p ~/.gradle/init.d
 cat > ~/.gradle/init.d/mirror.gradle <<'MIRROR'
 def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def toolsRepo = 'https://raw.githubusercontent.com/takahiro-o8/android-tools/maven'
 beforeSettings { s ->
-  s.pluginManagement.repositories { maven { url mirror } }
-  s.dependencyResolutionManagement.repositories { maven { url mirror } }
+  s.pluginManagement.repositories {
+    maven { url toolsRepo }
+    maven { url mirror }
+  }
+  s.dependencyResolutionManagement.repositories {
+    maven { url toolsRepo }
+    maven { url mirror }
+  }
 }
-allprojects { buildscript { repositories { maven { url mirror } } } }
+allprojects {
+  buildscript {
+    repositories {
+      maven { url toolsRepo }
+      maven { url mirror }
+    }
+  }
+}
 MIRROR
 # アプリのリポジトリの中で実行する gradle の入口（SDKの場所・UTF-8・少ないメモリ向けの設定込み。そのリポジトリの gradlew を使う）。
 cat > g.sh <<G

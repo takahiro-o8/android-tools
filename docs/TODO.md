@@ -4,8 +4,7 @@
 
 ## 作業中
 
-- **共通基盤（android-tools）および全5アプリ**（担当: Antigravity / 起点コミット `f10ab3d`）：Android 17専用化（`MIN_SDK=37`）・最新安定版アップデート・Android 18+自動移行と完全自動アップデート（`android-tools` のSDK自動更新・共通部品自動公開・`@v2` 移動タグ・各アプリのクリーン時自動正式公開）の実装と全5アプリの追従・正式公開を実施中。
-- **Voice Memory**（担当: Antigravity / 起点コミット `8dea9d2`）：HTTP 402 停止対応・予想終了時刻整合・廃止コード撤去＆`HomeCards` 分割の実装・ローカル検証済み（今回の共通基盤追従とあわせて正式公開予定）。
+なし。
 
 ## アプリ一覧
 
@@ -22,7 +21,6 @@ LinkAutoDLはFileに統合済みでリポジトリは無い。
 ## 残作業（全アプリにまたがるもの）
 
 各アプリだけの残作業はそのアプリの `docs/TODO.md`。
-- 共通基盤（`android-tools`）：Robolectric が API 37 に公式対応したタイミングで、[android-sdk.properties](../android-sdk.properties) の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグインの新版を公開する（オーナーは Android 17 以上専用を了承済み）。
 - 標準構成からの残り（JSONのkotlinx.serialization化・スレッドのコルーチン化）は Voice Memory に残る（Launcher・File・Limitless は完了）。保存の形を変えないことをテストで確かめてから1ファイルずつ。
 
 ## オーナーにお願いすること
