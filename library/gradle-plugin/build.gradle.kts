@@ -20,17 +20,22 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
-// android-sdk.properties の値をプラグインに埋め込む（アプリ側に版を書かない）。
+// android-sdk.properties の値と共通Kotlin版をプラグインに埋め込む（アプリ側に版を書かない）。
 val sdkValues = sdk.stringPropertyNames().associateWith { sdk.getProperty(it).trim() }.toSortedMap()
+val kotlinVersion = Regex("""id\("org\.jetbrains\.kotlin\.jvm"\)\s+version\s+"([^"]+)"""")
+    .find(rootProject.file("build.gradle.kts").readText())
+    ?.groupValues?.get(1)
+    ?: error("library/build.gradle.kts から Kotlin 版を読み取れません")
 val generateSdk = tasks.register("generateSdk") {
     val out = layout.buildDirectory.dir("generated/sdk")
     inputs.property("sdk", sdkValues)
+    inputs.property("kotlinVersion", kotlinVersion)
     outputs.dir(out)
     doLast {
         val text = buildString {
             appendLine("package app.simple.gradle")
             appendLine()
-            appendLine("/** android-sdk.properties から生成（編集しない）。 */")
+            appendLine("/** android-sdk.properties 等から生成（編集しない）。 */")
             appendLine("internal object Sdk {")
             appendLine("    const val COMPILE = ${sdkValues.getValue("COMPILE_SDK")}")
             appendLine("    const val COMPILE_MINOR = ${sdkValues.getValue("COMPILE_SDK_MINOR")}")
@@ -38,6 +43,7 @@ val generateSdk = tasks.register("generateSdk") {
             appendLine("    const val MIN = ${sdkValues.getValue("MIN_SDK")}")
             appendLine("    const val JDK = \"${sdkValues.getValue("JDK")}\"")
             appendLine("    const val BUILD_TOOLS = \"${sdkValues.getValue("BUILD_TOOLS")}\"")
+            appendLine("    const val KOTLIN = \"$kotlinVersion\"")
             appendLine("}")
         }
         val dir = out.get().asFile.resolve("app/simple/gradle")

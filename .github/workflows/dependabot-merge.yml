@@ -1,6 +1,5 @@
 # 共通基盤の Dependabot 更新を検査し、通れば自動で取り込む。
-# 共通部品の版（library/version.properties）は上げないので、取り込んでも共通部品は公開されない。各アプリは自分の Dependabot で依存を最新にする。
-# 共通ワークフロー（actions）の更新は、各アプリが uses: の SHA を上げたときに反映される（docs/BUILD.md）。
+# library/ の更新が含まれる場合は自動でパッチ採番して maven ブランチへ公開し、v2 移動タグも更新する。
 name: 共通基盤の更新の自動取り込み
 on:
   pull_request:
@@ -12,8 +11,12 @@ jobs:
     if: github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      library_changed: ${{ steps.diff.outputs.library_changed }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: SDK・JDKの版を読む（android-sdk.properties）
         id: sdk
         run: bash actions/build/sdk.sh android-sdk.properties >> "$GITHUB_OUTPUT"
@@ -29,9 +32,40 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests
           bash -n actions/build/build.sh
+          bash -n actions/build/sdk.sh
           library/gradlew -p library test lintRelease assembleRelease :gradle-plugin:build --no-daemon
+      - name: library 変更の有無を確認
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr view "$PR_NUMBER" --json files --jq '.files[].path' | grep -q '^library/'; then
+            echo "library_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "library_changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: 取り込む
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge "$PR_URL" --squash --delete-branch
+  publish-library:
+    needs: merge
+    if: needs.merge.outputs.library_changed == 'true'
+    uses: ./.github/workflows/library.yml
+    permissions:
+      contents: write
+  update-v2-tag:
+    needs: merge
+    if: needs.merge.outputs.library_changed != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: 移動タグ v2 を最新 main へ更新
+        run: |
+          git tag -f v2 HEAD
+          git push -f --quiet origin refs/tags/v2

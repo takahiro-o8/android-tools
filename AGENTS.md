@@ -64,18 +64,18 @@
 - ローカルでビルドできない環境や公開前に署名済みAPKを確認したいときは、リソースの判定・確認を行ってから、Run workflow（`workflow_dispatch`、`publish: false`）で手動の検証ビルドを実行できる（APKをActionsの成果物に残し、公開しない。連続実行時は古い検証ビルドを自動キャンセル）。
 - 旧ワークフローを使う既存作業はその担当が完了してから新方式へ移行し、移行前は旧main Pushでビルド・公開されることに注意する。
 - 検査（テスト・lint・アプリID・証明書・版数）に失敗すると公開は止まる。この仕組みを手で回避しない。
-- ライブラリはDependabotが毎月まとめて更新し、検査に通れば自動で取り込まれる。取り込み後は検証ビルド（`publish: false`）のみ。作業途中を誤公開しないため、正式公開は明示的な公開要求に含める。
+- ライブラリ・SDKは自動更新で最新化する。`android-tools` の週次SDK監視（`sdk-update.yml`）と月次Dependabotが検査合格後に自動マージ・自動パッチ採番して `maven` 公開および移動タグ `v2` を更新する。各アプリのDependabotは毎月まとめて更新し、全検査に合格して `main` に作業途中の未公開コード変更が無ければ自動で正式Release公開（スマホ側の `core-updater` が自動適用）まで進む。未公開コード変更がある場合は誤公開防止のため自動公開をスキップし取り込みのみ行う。
 - E2E・エミュレーターでの検証は行わない。
-- 起動時の初期化順序・DI・画面遷移でのクラッシュを防ぐため、RobolectricなどのJVM上の起動回帰テストを整備する。既存のLauncher `StartupTest` とFileの `StartupTest` を例とし、通常起動・再生成・重要な外部起動入口を検証する。録音・通信などの外部副作用は起こさず、必要なテスト環境を構成する。テストが存在することと成功したことを区別する。
+- 起動時の初期化順序・DI・画面遷移でのクラッシュを防ぐため、RobolectricなどのJVM上の起動回帰テストを整備する。既存のLauncher `StartupTest` とFileの `StartupTest` を例とし、通常起動・再生成・重要な外部起動入口を検証する。録音・通信などの外部副作用は起こさず、必要なテスト環境を構成する。テストに固定の `@Config(sdk = [...])` を書かず、Robolectricの既定（`targetSdk` 自動追従）を使う。テストが存在することと成功したことを区別する。
 - 既存アプリのアプリIDと署名鍵は変えない（変えると上書き更新できない）。保存済みの設定・データは更新後も引き継ぐ。
 
 ## 実装（全アプリ共通の標準構成）
-- 言語はKotlin、GradleはKotlin DSL。SDK・AGP・Gradle・Kotlin・JDK・ライブラリは、互換性のある最新の正式安定版。`minSdk`は35（RobolectricがAPI 37に対応後に37へ引き上げ予定）。
+- 言語はKotlin、GradleはKotlin DSL。SDK・AGP・Gradle・Kotlin・JDK・ライブラリは、互換性のある最新の正式安定版。`minSdk` は最新の正式安定版Androidのみを対象とし（現在 Android 17 = API 37。Android 18 = API 38 以降は正式版と Robolectric 対応が揃い次第自動で引き上げ）、旧OS向け分岐を持たない。
 - 画面：Jetpack Compose + Material 3。Activityは1つで、画面の切り替えはNavigation Compose。
 - 状態：ViewModel + StateFlow。依存の受け渡しはHilt。非同期処理はコルーチン（スレッドを直接扱わない）。
 - 保存：設定はDataStore、構造のあるデータはRoom、JSONはkotlinx.serialization。
 - 通信はOkHttp、画像の読み込みはCoil、定期・バックグラウンド処理はWorkManager、自作ウィジェットはGlance。
-- ビルド設定の共通部分（SDK・JDK・版数・署名・R8）は共通Gradleプラグイン`app.simple.android-app`に任せ、アプリには固有の設定だけを書く（[docs/BUILD.md](docs/BUILD.md#共通gradleプラグイン)）。SDK・JDKの版は[android-sdk.properties](android-sdk.properties)だけで決める。Gradleの版は各リポジトリのwrapper。
+- ビルド設定の共通部分（SDK・JDK・版数・署名・R8・Hiltの`kotlin-metadata-jvm`整合）は共通Gradleプラグイン`app.simple.android-app`に任せ、アプリには固有の設定だけを書く（[docs/BUILD.md](docs/BUILD.md#共通gradleプラグイン)）。SDK・JDKの版は[android-sdk.properties](android-sdk.properties)だけで決める。Gradleの版は各リポジトリのwrapper。
 - 共通部品ライブラリ（`app.simple:core`ほか、[docs/BUILD.md](docs/BUILD.md#共通部品ライブラリ)）のテーマ・設定部品・ダイアログ・メニュー・停止の記録・設定の写し・自動更新（`app.simple:core-updater`）を使う。複数のアプリで同じものが要るときは、アプリに書かずにライブラリへ足す。
 - 外部ライブラリは自由に使ってよい。広く使われ、保守されているものを選ぶ。
 - 画面・ウィジェット・フォントは[docs/DESIGN.md](docs/DESIGN.md)に従う。
@@ -83,6 +83,6 @@
 - LINE通知を使うときは[docs/LINE_MESSAGING.md](docs/LINE_MESSAGING.md)。
 
 ## この共通基盤を変えるとき
-- 各アプリは共通ワークフローをコミットSHAで、共通部品ライブラリを版番号で固定して使っている。共通側を変えたら、各アプリの参照を更新し、実際のビルド結果を確かめる。
+- 各アプリは共通ワークフローを移動タグ `@v2` で参照し、共通部品ライブラリを版番号（Dependabotが自動追従）で使っている。`main` の検査に通ると `v2` タグが自動更新される。破壊的変更のときだけ `v3` を切る。
 - ローカル確認：`python3 -m unittest discover -s scripts/tests`、`bash -n actions/build/build.sh`、`bash actions/build/sdk.sh android-sdk.properties`。共通部品・共通Gradleプラグインは`library/`で`g.sh test lintRelease assembleRelease :gradle-plugin:build`（Actionsの「共通部品ライブラリ」でも検査される）。共通部品・プラグインを変えたら、公開前にアプリ1つ以上でローカルビルドして確かめる（BUILD.md「ローカルでのビルド」の5）。
 - 判断の記録は[docs/DECISIONS.md](docs/DECISIONS.md)。

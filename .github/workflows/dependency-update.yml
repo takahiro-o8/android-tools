@@ -1,5 +1,7 @@
-# 全アプリ共通：Dependabot のライブラリ更新を検査し、通れば自動で取り込んで検証ビルドを走らせる再利用ワークフロー。
-# 各アプリの .github/workflows/dependencies.yml から呼ぶ（docs/BUILD.md）。検査は正式公開と同じ（単体テスト・lintRelease・R8を含む配布版ビルド）。
+# 全アプリ共通：Dependabot のライブラリ・SDK更新を検査し、通れば自動で取り込む再利用ワークフロー。
+# マージ前の main に作業途中の未公開コード変更が無ければ、自動で正式 Release 公開（スマホ側の core-updater が自動適用）まで実行する。
+# 作業途中の未公開変更がある場合は誤公開を防ぐため自動公開をスキップし、取り込みのみ完了する（重複の検証ビルドは廃止）。
+# 各アプリの .github/workflows/dependencies.yml から @v2 で呼ぶ（docs/BUILD.md）。
 name: ライブラリ更新の自動取り込み（共通）
 on:
   workflow_call:
@@ -13,10 +15,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: takahiro-o8/android-tools
+          ref: v2
           path: .android-tools
           sparse-checkout: |
             android-sdk.properties
             actions/build/sdk.sh
+            scripts/check-clean-for-auto-release.py
       - name: SDK・JDKの版を読む（android-sdk.properties）
         id: sdk
         run: bash .android-tools/actions/build/sdk.sh .android-tools/android-sdk.properties >> "$GITHUB_OUTPUT"
@@ -30,12 +34,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: 単体テスト・lint・配布版ビルド（署名はデバッグ鍵）
         run: bash ./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease --no-daemon
-      - name: 取り込んで検証ビルドを開始
+      - name: 自動正式公開してよい状態か確認し、取り込む
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           set -euo pipefail
+          base_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
+          set +e
+          python3 .android-tools/scripts/check-clean-for-auto-release.py \
+            --repo "$GITHUB_REPOSITORY" --base-sha "$base_sha"
+          clean_status=$?
+          set -e
           gh pr merge "$PR_URL" --squash --delete-branch
-          # GITHUB_TOKEN による取り込みでは push のワークフローが動かないため、明示的に起動する
-          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=false
+          if [ "$clean_status" -eq 0 ]; then
+            echo "::notice::main に未公開の作業途中変更が無いため、正式公開ビルド（publish=true）を自動起動します。"
+            gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=true
+          else
+            echo "::notice::main に未公開の変更があるか履歴を確認できないため、自動公開はスキップし取り込みのみ完了しました。"
+          fi

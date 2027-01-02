@@ -1,5 +1,6 @@
 # 共通部品ライブラリ（library/）をビルド・検査し、mainでは maven ブランチへ公開する。
 # 公開先: https://raw.githubusercontent.com/takahiro-o8/android-tools/maven
+# library/version.properties の版がすでに公開済みの場合は自動でパッチ版を +1 して公開し、v2 移動タグも追従する。
 name: 共通部品ライブラリ
 on:
   push:
@@ -8,6 +9,7 @@ on:
       - 'android-sdk.properties'
       - '.github/workflows/library.yml'
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: write
 concurrency:
@@ -19,6 +21,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_call' && 'main' || '' }}
+          fetch-depth: 0
       - name: SDK・JDKの版を読む（android-sdk.properties）
         id: sdk
         run: bash actions/build/sdk.sh android-sdk.properties >> "$GITHUB_OUTPUT"
@@ -32,14 +37,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: テスト・lint・ビルド
         run: library/gradlew -p library test lintRelease assembleRelease :gradle-plugin:build --no-daemon
-      - name: mainなら maven ブランチへ公開（同じ版は公開しない）
-        if: github.ref == 'refs/heads/main'
+      - name: mainなら maven ブランチへ公開（既公開ならパッチ版を自動採番）し v2 タグを更新
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_call'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^LIBRARY_VERSION=//p' library/version.properties | tr -d '[:space:]')"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::LIBRARY_VERSION が不正です"; exit 1; }
           repo_dir="$RUNNER_TEMP/maven"
           url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git ls-remote --exit-code "$url" refs/heads/maven >/dev/null; then
@@ -49,15 +52,40 @@ jobs:
             git -C "$repo_dir" init --quiet -b maven
             git -C "$repo_dir" remote add origin "$url"
           fi
+          version="$(sed -n 's/^LIBRARY_VERSION=//p' library/version.properties | tr -d '[:space:]')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::LIBRARY_VERSION が不正です"; exit 1; }
           if [ -d "$repo_dir/app/simple/core/$version" ]; then
-            echo "::notice::共通部品 $version は公開済みです。変更を公開するには library/version.properties の版を上げてください。"
-            exit 0
+            IFS='.' read -r maj min pat <<< "$version"
+            while [ -d "$repo_dir/app/simple/core/${maj}.${min}.${pat}" ]; do
+              pat=$((pat + 1))
+            done
+            new_version="${maj}.${min}.${pat}"
+            python3 - "$new_version" <<'PY'
+          import re, sys
+          from pathlib import Path
+          p = Path("library/version.properties")
+          txt = p.read_text(encoding="utf-8")
+          p.write_text(re.sub(r"(?m)^LIBRARY_VERSION=.*$", f"LIBRARY_VERSION={sys.argv[1]}", txt), encoding="utf-8")
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add library/version.properties
+            git commit --quiet -m "chore(library): 共通部品を ${new_version} へ自動採番"
+            git pull --rebase --quiet origin main
+            git push --quiet origin main
+            version="$new_version"
+            echo "::notice::既公開版のため共通部品を $version へ自動採番しました"
           fi
           MAVEN_REPO_DIR="$repo_dir" library/gradlew -p library publishAllPublicationsToLocalRepository --no-daemon
-          cd "$repo_dir"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit --quiet -m "共通部品 $version を公開（${GITHUB_SHA:0:7}）"
-          git push --quiet origin maven
-          echo "::notice::共通部品 $version を公開しました"
+          head_sha="$(git rev-parse --short HEAD)"
+          (
+            cd "$repo_dir"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit --quiet -m "共通部品 $version を公開（${head_sha}）"
+            git push --quiet origin maven
+          )
+          git tag -f v2 HEAD
+          git push -f --quiet origin refs/tags/v2
+          echo "::notice::共通部品 $version を公開し、移動タグ v2 を ${head_sha} へ更新しました"

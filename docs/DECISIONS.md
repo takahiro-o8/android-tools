@@ -173,3 +173,14 @@ File 1.6.2とVoice Memory 2.3.1を新規固定鍵で正式公開し、両者のS
 - 背景：月末（28〜31 日）にペースメーカー（90.3%〜100%）を下回っている状態でも、90%（1,800 分）の安全上限で毎回 `CONFIRM_REQUIRED` となっていた。
 - オーナー指示：「安全設計90%は今後不要」。
 - 決定内容：`scripts/check-actions-budget.py` の既定 `safe_limit` を月間無料枠と同値（2,000 分＝100%）へ変更し、予定後合計がペースメーカー以下かつ月間無料枠（2,000 分）・Artifacts 安全上限（400 MB）以内であれば `DECISION=AUTO_OK` とする（`--safe-limit` を明示指定した場合の上書き互換は維持）。`AGENTS.md` と単体テストを更新。
+
+## 2027-01-02 共通基盤の整備（Android 17専用化・Android 18+自動追従・完全自動アップデート・1.6.0 / v2タグ）
+- 背景：Robolectric 4.18.1 以降で Android 17（API 37）に公式対応済みとなった一方、各アプリのテストに `@Config(sdk = [35/36])` が残り、共通ワークフロー参照 SHA も分裂、SDK 更新・共通部品公開も手動のままだった。さらに 2027-01-01 の Dependabot 一斉更新が全 5 アプリで失敗（Hilt `2.61` の `kotlin-metadata-jvm` 不整合、Kotlin `2.5.0` の `else` 前空白厳格化、`zip4j` API 変更）していた。
+- オーナー指示（GO）：Android 17 以降専用（Android 18 正式版＋Robolectric 対応後は 18 専用へ自動移行）、依存・SDK 更新が全検査に通ったら正式 Release 公開（スマホ側 `core-updater` が自動適用）まで自動化、かつ今回はペースメーカーによらず共通基盤と全 5 アプリの追従・公開まで一括実施。
+- 決定内容：
+  - `android-sdk.properties` の `MIN_SDK` を `35` → `37` へ引き上げ、共通部品・プラグイン `1.6.0` を公開。
+  - `AndroidAppPlugin` に `org.jetbrains.kotlin:kotlin-metadata-jvm` の自動下限整合を組み込み、Kotlin 最新化時に Hilt/Dagger のメタデータ版不足で止まらないようにした。
+  - `scripts/check-android-sdk-update.py` と週次ワークフロー `.github/workflows/sdk-update.yml` を追加。Google 公式 SDK リポジトリ XML から正式安定版のみを監視し、メジャー昇格（例：Android 18 = API 38）は Build-Tools 安定版と Robolectric 対応（`android-all-instrumented`）が揃い `library/` 全検査に通った時点で `COMPILE_SDK`・`TARGET_SDK`・`MIN_SDK` を一括昇格して自動公開する。
+  - `library.yml`・`dependabot-merge.yml`・`verify-scripts.yml` を拡張し、検査合格後に自動でパッチ採番・`maven` 公開・移動タグ `v2` の自動追従を行うようにした。全アプリのワークフロー参照を固定 SHA から `@v2` へ統一。
+  - `dependency-update.yml` に `scripts/check-clean-for-auto-release.py` を組み込み、Dependabot PR が全検査に通った際、マージ前の `main` に未公開コード変更が無ければ自動で `build.yml (publish: true)` を起動して正式公開まで完結する（作業途中コードがある場合は誤公開防止で自動公開をスキップ。従来の重複 `publish: false` 検証ビルドは廃止）。
+  - 全アプリのテストから固定の `@Config(sdk = [35/36])` を撤去し、Robolectric 既定（`targetSdk` 自動追従）へ統一。

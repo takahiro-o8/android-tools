@@ -5,19 +5,20 @@ on:
     paths:
       - 'scripts/**'
       - 'actions/build/**'
-      - '.github/workflows/verify-scripts.yml'
-      - '.github/workflows/android-app.yml'
+      - '.github/workflows/**'
       - 'templates/**'
       - 'android-sdk.properties'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -28,3 +29,9 @@ jobs:
           bash -n actions/build/build.sh
           bash -n actions/build/sdk.sh
           bash actions/build/sdk.sh android-sdk.properties
+      - name: mainなら移動タグ v2 を最新へ更新
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git tag -f v2 HEAD
+          git push -f --quiet origin refs/tags/v2
+          echo "::notice::移動タグ v2 を $(git rev-parse --short HEAD) へ更新しました"

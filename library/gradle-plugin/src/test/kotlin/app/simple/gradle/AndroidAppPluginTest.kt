@@ -44,4 +44,33 @@ class AndroidAppPluginTest {
         assertEquals(listOf("ja", "en"), SUPPORTED_LOCALES)
         assertEquals(setOf("org/bouncycastle/pqc/**"), EXCLUDED_RESOURCE_PATTERNS)
     }
+
+    @Test fun sdkMinimumTargetsAndroid17OrNewer() {
+        assertEquals(true, Sdk.MIN >= 37)
+        assertEquals(Sdk.TARGET, Sdk.MIN)
+        assertEquals(Sdk.COMPILE, Sdk.TARGET)
+    }
+
+    @Test fun kotlinMetadataFloorPrefersNewerVersionWithoutDowngrading() {
+        assertEquals(true, shouldUpgradeVersion("2.3.21", "2.5.0"))
+        assertEquals(false, shouldUpgradeVersion("2.5.0", "2.5.0"))
+        assertEquals(false, shouldUpgradeVersion("2.6.0", "2.5.0"))
+        assertEquals(true, shouldUpgradeVersion("", "2.5.0"))
+
+        val dir = Files.createTempDirectory("gradle-plugin-kotlin").toFile()
+        try {
+            File(dir, "build.gradle.kts").writeText(
+                """
+                plugins {
+                    id("org.jetbrains.kotlin.plugin.compose") version "2.6.1" apply false
+                }
+                """.trimIndent(),
+                Charsets.UTF_8,
+            )
+            assertEquals("2.6.1", resolveKotlinFloor(dir, "2.5.0"))
+            assertEquals("2.7.0", resolveKotlinFloor(dir, "2.7.0"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }

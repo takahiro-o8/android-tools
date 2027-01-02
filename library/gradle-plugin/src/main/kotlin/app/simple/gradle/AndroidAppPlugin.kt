@@ -77,6 +77,20 @@ class AndroidAppPlugin : Plugin<Project> {
             signingConfig = release
         }
         android.testOptions.unitTests.isIncludeAndroidResources = true
+        val metadataFloor = resolveKotlinFloor(root, Sdk.KOTLIN)
+        project.configurations.configureEach { config ->
+            config.resolutionStrategy.eachDependency { details ->
+                if (details.requested.group == "org.jetbrains.kotlin" &&
+                    details.requested.name == "kotlin-metadata-jvm"
+                ) {
+                    val requested = details.requested.version.orEmpty()
+                    if (shouldUpgradeVersion(requested, metadataFloor)) {
+                        details.useVersion(metadataFloor)
+                        details.because("Hilt/Dagger の kotlin-metadata-jvm を最新の Kotlin 版($metadataFloor)に合わせる")
+                    }
+                }
+            }
+        }
         project.tasks.withType(Test::class.java).configureEach { test ->
             test.testLogging { log ->
                 log.events("failed")
@@ -93,6 +107,9 @@ internal val EXCLUDED_ABI_PATTERNS = setOf("lib/x86/**", "lib/x86_64/**", "lib/a
 internal val SUPPORTED_LOCALES = listOf("ja", "en")
 internal val EXCLUDED_RESOURCE_PATTERNS = setOf("org/bouncycastle/pqc/**")
 
+private val KOTLIN_PLUGIN_VERSION_REGEX =
+    Regex("""id\("org\.jetbrains\.kotlin\.[^"]+"\)\s+version\s+"([0-9]+(?:\.[0-9]+)*)"""")
+
 internal fun readProperties(file: File): Properties =
     Properties().apply { file.reader(Charsets.UTF_8).use { load(it) } }
 
@@ -101,4 +118,39 @@ internal fun Properties.required(key: String): String =
 
 /** keystore.properties の storeFile：絶対パス(CIが書く)はそのまま、相対パスはルートから。`File(root, 絶対パス)` はつなげてしまうので使わない。 */
 internal fun resolveFrom(root: File, path: String): File = File(path).let { if (it.isAbsolute) it else File(root, path) }
+
+internal fun resolveKotlinFloor(root: File, embeddedKotlin: String): String {
+    val buildFile = File(root, "build.gradle.kts")
+    val detected = if (buildFile.isFile) {
+        KOTLIN_PLUGIN_VERSION_REGEX.findAll(buildFile.readText(Charsets.UTF_8))
+            .map { it.groupValues[1] }
+            .fold(embeddedKotlin) { best, candidate ->
+                if (shouldUpgradeVersion(best, candidate)) candidate else best
+            }
+    } else {
+        embeddedKotlin
+    }
+    return detected
+}
+
+internal fun shouldUpgradeVersion(current: String, target: String): Boolean {
+    if (target.isBlank()) return false
+    if (current.isBlank()) return true
+    val cur = parseNumericVersion(current) ?: return false
+    val tgt = parseNumericVersion(target) ?: return false
+    val len = maxOf(cur.size, tgt.size)
+    for (i in 0 until len) {
+        val c = cur.getOrElse(i) { 0 }
+        val t = tgt.getOrElse(i) { 0 }
+        if (c != t) return c < t
+    }
+    return false
+}
+
+private fun parseNumericVersion(version: String): List<Int>? {
+    val core = version.substringBefore('-')
+    val parts = core.split('.')
+    if (parts.isEmpty() || parts.any { it.isEmpty() || it.any { ch -> !ch.isDigit() } }) return null
+    return parts.map { it.toInt() }
+}
 

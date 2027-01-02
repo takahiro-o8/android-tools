@@ -1,0 +1,63 @@
+# Google公式 Android SDK リポジトリと Robolectric 対応状況を週次確認し、
+# 最新安定版（Android 18+ は Robolectric 対応後）へ android-sdk.properties を自動更新して共通部品を公開する。
+name: Android SDK の自動更新
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sdk-update
+  cancel-in-progress: false
+jobs:
+  check-and-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Android SDK の最新安定版を確認
+        id: check
+        run: python3 scripts/check-android-sdk-update.py --file android-sdk.properties --write --github-output "$GITHUB_OUTPUT"
+      - name: 新SDKの版を読む
+        if: steps.check.outputs.changed == 'true'
+        id: sdk
+        run: bash actions/build/sdk.sh android-sdk.properties >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v6
+        if: steps.check.outputs.changed == 'true'
+        with:
+          distribution: temurin
+          java-version: ${{ steps.sdk.outputs.jdk }}
+      - uses: android-actions/setup-android@v4
+        if: steps.check.outputs.changed == 'true'
+        with:
+          packages: ${{ steps.sdk.outputs.packages }}
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.check.outputs.changed == 'true'
+      - name: 新SDKで共通スクリプトと共通部品を検証
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          python3 -m unittest discover -s scripts/tests
+          bash -n actions/build/build.sh
+          bash -n actions/build/sdk.sh
+          library/gradlew -p library test lintRelease assembleRelease :gradle-plugin:build --no-daemon
+      - name: 検証に合格した SDK 更新を main へ反映
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-sdk.properties
+          git commit --quiet -m "chore(sdk): Android SDK を自動更新（${{ steps.check.outputs.summary }}）"
+          git pull --rebase --quiet origin main
+          git push --quiet origin main
+  publish-library:
+    needs: check-and-update
+    if: needs.check-and-update.outputs.changed == 'true'
+    uses: ./.github/workflows/library.yml
+    permissions:
+      contents: write
