@@ -4,7 +4,8 @@
 
 ## 作業中
 
-なし。
+- **Launcher**（担当: Antigravity / 起点コミット `f9c962b`）：残作業3件（`SearchEntries.presets()` の実起動入口フィルタ・`Workspace.fitTo` の縮小復元座標保持・仕事用プロファイル／プライベートスペース対応）を実施中。
+- **Voice Memory**（担当: Antigravity / 起点コミット `de74d3b`）：標準構成への残り（スレッド直書きのコルーチン化・DB内JSONの `kotlinx.serialization` 化・残存 `object` 群の Hilt 化）を実施中。
 
 ## アプリ一覧
 
